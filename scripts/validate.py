@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Repository structural checks; intentionally uses only stdlib + optional PyYAML."""
+import atexit
 import csv
 import shlex
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -83,6 +85,15 @@ def run_check(results, name, fn):
 
 
 _PROBE_CACHE = {}
+_TEMP_DIRS = []
+
+
+def _cleanup_temp_dirs():
+    for path in _TEMP_DIRS:
+        shutil.rmtree(path, ignore_errors=True)
+
+
+atexit.register(_cleanup_temp_dirs)
 
 
 def get_probe():
@@ -96,6 +107,7 @@ def get_probe():
 
 def persisted_probe():
     out = Path(tempfile.mkdtemp(prefix="persist-", dir="/tmp/opencode" if Path("/tmp/opencode").exists() else None))
+    _TEMP_DIRS.append(out)
     cmd = [sys.executable, str(ROOT / "ui-ux-pro-max/scripts/search.py"), "saas dashboard", "--design-system", "--persist", "-p", "ValidateProbe", "--page", "dashboard", "-o", str(out)]
     proc = subprocess.run(cmd, cwd=_probe_cwd(), capture_output=True, text=True, timeout=90)
     if proc.returncode:
@@ -108,8 +120,8 @@ def persisted_probe():
 
 def _probe_cwd():
     """Isolated scratch dir so validation never writes into the repo."""
-    import tempfile
     path = Path(tempfile.mkdtemp(prefix="antislop-validate-"))
+    _TEMP_DIRS.append(path)
     return str(path)
 
 
@@ -655,7 +667,8 @@ def main():
     def referential_integrity():
         problems = []
         def names(path, col):
-            rows = list(csv.reader(open(path, encoding="utf-8")))
+            with open(path, encoding="utf-8") as f:
+                rows = list(csv.reader(f))
             head = rows[0]
             idx = head.index(col)
             return rows, head, idx
@@ -669,6 +682,110 @@ def main():
         return problems
     run_check(results, "22 REFERENTIAL INTEGRITY", referential_integrity)
 
+    def behavioral_regression():
+        problems = []
+        sys.path.insert(0, str(ROOT / "ui-ux-pro-max/scripts"))
+        try:
+            import core as _core
+            import design_system as _ds
+        finally:
+            sys.path.pop(0)
+
+        # 1. audit.py --allow must not crash; catch bypasses + new P0 rules
+        tmp_dir = Path(tempfile.mkdtemp(prefix="antislop-beh-"))
+        _TEMP_DIRS.append(tmp_dir)
+        f_allow = tmp_dir / "allow.tsx"
+        f_allow.write_text('<div className="bg-indigo-500"></div>\n', encoding="utf-8")
+        p1 = subprocess.run([sys.executable, str(ROOT / "scripts/audit.py"), "--allow", "indigo", str(f_allow)],
+                            capture_output=True, text=True, timeout=30)
+        if p1.returncode != 0:
+            problems.append("audit --allow exited {}: {}".format(p1.returncode, p1.stderr.strip()))
+
+        f_bypass = tmp_dir / "bypass.tsx"
+        f_bypass.write_text(
+            '<button className="hover:scale-95 hover:scale-[1.05] hover:scale-x-110 bg-white/70">\n'
+            '  <span className="text-transparent\n    bg-clip-text">Grad</span>\n'
+            '  <div style={{color: "#6d28d9", background: "#5b21b6"}} onClick={() => {}}>Lorem ipsum</div>\n'
+            '  <div dangerouslySetInnerHTML={{__html: "x"}} />\n'
+            '</button>\n',
+            encoding="utf-8",
+        )
+        p2 = subprocess.run([sys.executable, str(ROOT / "scripts/audit.py"), "--json", str(f_bypass)],
+                            capture_output=True, text=True, timeout=30)
+        try:
+            hits = {v["rule"] for v in json.loads(p2.stdout).get("violations", [])}
+        except Exception as exc:
+            problems.append("audit --json parse failed: {}".format(exc))
+            hits = set()
+        expected_hits = {"hover-scale", "white-opacity", "text-transparent-gradient", "accent-hex",
+                         "fake-button", "lorem-ipsum", "unsafe-html"}
+        if not expected_hits <= hits:
+            problems.append("audit missed rules: {}".format(sorted(expected_hits - hits)))
+
+        # 2. Explicit .txt scan + absolute root scan
+        p3 = subprocess.run([sys.executable, str(ROOT / "scripts/audit.py"), str(ROOT / "tests/golden/master.txt")],
+                            capture_output=True, text=True, timeout=30)
+        if p3.returncode != 0 or "across 1 file(s)" not in p3.stdout:
+            problems.append("audit explicit .txt failed: {}".format(p3.stdout.strip()))
+        p3_abs = subprocess.run([sys.executable, str(ROOT / "scripts/audit.py"), str(ROOT)],
+                                capture_output=True, text=True, timeout=30)
+        if p3_abs.returncode != 0:
+            problems.append("audit on absolute ROOT failed: {}".format(p3_abs.stdout.strip()))
+
+        # 3. BM25 avgdl == 0 safety
+        bm = _core.BM25()
+        bm.fit(["a", "b"])
+        if bm.score("a") != [(0, 0.0), (1, 0.0)]:
+            problems.append("BM25 avgdl=0 did not return zero scores")
+
+        # 4. Cabinet Grotesk uses Fontshare URL
+        cg_out = _ds.generate_design_system("playful gaming consumer app", "GameApp", "markdown")
+        if "api.fontshare.com/v2/css?f[]=cabinet-grotesk" not in cg_out or "fonts.googleapis.com/css2?family=Cabinet+Grotesk" in cg_out:
+            problems.append("Cabinet Grotesk URL regression")
+
+        # 5. All colors.csv rows pass >=4.5:1 for text & .btn-secondary
+        with open(ROOT / "ui-ux-pro-max/data/colors.csv", encoding="utf-8") as cf:
+            for row in csv.DictReader(cf):
+                c = _ds.post_filter_colors({
+                    "primary": row["Primary (Hex)"], "secondary": row["Secondary (Hex)"],
+                    "cta": row["CTA (Hex)"], "background": row["Background (Hex)"], "text": row["Text (Hex)"],
+                }, seed=row["Product Type"])
+                if _ds.contrast_ratio(c["text"], c["background"]) < 4.5:
+                    problems.append("text contrast <4.5 for {}".format(row["Product Type"]))
+                    break
+                sec = _ds._readable_accent(c["primary"], c["background"], c["text"])
+                if _ds.contrast_ratio(sec, c["background"]) < 4.5:
+                    problems.append(".btn-secondary contrast <4.5 for {}".format(row["Product Type"]))
+                    break
+
+        # 6. --persist without -p printed path matches disk
+        p6 = subprocess.run([sys.executable, str(ROOT / "ui-ux-pro-max/scripts/search.py"),
+                             "saas dashboard", "--design-system", "--persist", "-o", str(tmp_dir)],
+                            cwd=_probe_cwd(), capture_output=True, text=True, timeout=60)
+        if p6.returncode or "design-system/saas-dashboard/MASTER.md" not in p6.stdout or not (tmp_dir / "design-system/saas-dashboard/MASTER.md").is_file():
+            problems.append("--persist without -p path mismatch")
+
+        # 7. --domain color, style, typography, landing post-filtering
+        for domain, q, forbidden in (
+            ("color", "saas purple indigo", ("#6366F1", "#4F46E5", "#7C3AED", "#8B5CF6", "#A855F7")),
+            ("style", "glassmorphism", ("glassmorphism", "liquid glass")),
+            ("typography", "playfair inter", ("playfair",)),
+        ):
+            pd = subprocess.run([sys.executable, str(ROOT / "ui-ux-pro-max/scripts/search.py"),
+                                 q, "--domain", domain, "-n", "3", "--json"],
+                                cwd=_probe_cwd(), capture_output=True, text=True, timeout=30)
+            res_blob = json.dumps(json.loads(pd.stdout).get("results", [])).lower()
+            if any(tok.lower() in res_blob for tok in forbidden):
+                problems.append("--domain {} leaked banned token".format(domain))
+        pl = subprocess.run([sys.executable, str(ROOT / "ui-ux-pro-max/scripts/search.py"),
+                             "conversion", "--domain", "landing", "-n", "3", "--json"],
+                            cwd=_probe_cwd(), capture_output=True, text=True, timeout=30)
+        landing_blob = json.dumps(json.loads(pl.stdout).get("results", []))
+        if re.search(r"\b\d+(?:\.\d+)?%|\b\d+(?:\.\d+)?x\b", landing_blob):
+            problems.append("--domain landing leaked raw conversion metric")
+        return problems
+    run_check(results, "23 BEHAVIORAL REGRESSION", behavioral_regression)
+
     def readme_check_count():
         text = readme.read_text(encoding="utf-8")
         match = re.search(r"(\d+)\s+structural", text, re.I)
@@ -678,7 +795,7 @@ def main():
         if int(match.group(1)) != implemented:
             return ["README claims {} checks; implemented {}".format(match.group(1), implemented)]
         return []
-    run_check(results, "23 README CHECK COUNT", readme_check_count)
+    run_check(results, "24 README CHECK COUNT", readme_check_count)
 
     if "--json" in sys.argv:
         print(json.dumps({"passed": sum(results), "failed": len(results) - sum(results), "checks": len(results)}))

@@ -33,9 +33,9 @@ Companion to `../SKILL.md`. Which library to reach for, how to structure tokens,
 | **Radix Themes** | React | pre-styled + CSS vars | inherits Radix | `<Theme accentColor radius scaling>` | quick accessible prototypes w/o Tailwind | MIT | radix-ui.com/themes |
 | **Headless UI** | React/Vue | unstyled (Tailwind-paired) | full WAI-ARIA | none | ~10 complex interactive components + Tailwind | MIT | headlessui.com |
 | **Ant Design** | React/Vue/Angular | CSS-in-JS (cssinjs) | good (gaps in complex widgets) | 3-tier tokens (global/map/component) | enterprise/admin, 60+ components, tables | MIT | ant.design |
-| **Chakra UI v3** | React | Panda CSS (zero-runtime) | high | DTCG-aligned core + semantic tokens | style-props DX, accessible defaults | MIT | chakra-ui.com |
+| **Chakra UI v3** | React | Emotion + Ark UI (runtime CSS-in-JS) | high | DTCG-aligned core + semantic tokens | style-props DX, accessible defaults | MIT | chakra-ui.com |
 | **Mantine** | React | CSS Modules (no runtime) | good | `createTheme()` + Styles API | batteries-included (hooks/forms/dates/charts) | MIT | mantine.dev |
-| **Tailwind UI** | HTML/React/Vue | Tailwind | accessible (uses Headless UI) | Tailwind config | polished marketing + app templates | Commercial | tailwindui.com |
+| **Tailwind Plus** (ex Tailwind UI) | HTML/React/Vue | Tailwind | accessible (uses Headless UI) | Tailwind config | polished marketing + app templates | Commercial | tailwindcss.com/plus |
 | **Material Design 3** | Android/Flutter/Web | token-driven | color roles ≥3:1 by default | Dynamic Color (HCT) + tokens | cross-platform Material feel | Apache 2.0 | m3.material.io |
 | **Apple HIG** | Apple platforms | platform-native | first-class | semantic system colors + Dynamic Type | clarity/deference/depth reference | proprietary (free) | developer.apple.com/design |
 | **IBM Carbon** | React/Angular/Vue/Svelte/WC | Sass / CSS vars | rigorous (WCAG AA + 508) | 4 themes, role tokens | enterprise data, strict a11y | Apache 2.0 | carbondesignsystem.com |
@@ -52,21 +52,23 @@ Companion to `../SKILL.md`. Which library to reach for, how to structure tokens,
 
 # PART B — W3C DESIGN TOKENS (DTCG)
 
-First stable release Oct 2025. Tool-agnostic JSON interchange format.
+First stable release Oct 2025 (uses structured `$value` objects in 2025.10, shown simplified here with hex/dimension shorthand). Tool-agnostic JSON interchange format.
 ```json
 {
-  "color": { "brand": { "$value": "#0969da", "$type": "color" } },
-  "spacing": { "md": { "$value": "16px", "$type": "dimension" } },
-  "color": { "action": { "primary": { "$value": "{color.brand}", "$type": "color" } } }
+  "color": {
+    "brand": { "$value": "#0f766e", "$type": "color" },
+    "action": { "primary": { "$value": "{color.brand}", "$type": "color" } }
+  },
+  "spacing": { "md": { "$value": "16px", "$type": "dimension" } }
 }
 ```
 Types: color, dimension, fontFamily, fontWeight, duration, cubicBezier, number, strokeStyle, border, transition, shadow, gradient, typography. Aliases via `{group.token}`.
 
 ## 3-tier token architecture (recommended)
-1. **Primitive** — `blue-500: #3b82f6`
-2. **Semantic** — `color-action-primary: {blue-500}` (NEVER reference primitives directly in components)
+1. **Primitive** — `teal-700: #0f766e` (5.5:1 with white text)
+2. **Semantic** — `color-action-primary: {teal-700}` (NEVER reference primitives directly in components)
 3. **Component** — `button-bg: {color-action-primary}`
-Theme = remap semantic layer (dark mode: `color-action-primary: {blue-300}`).
+Theme = remap semantic layer (dark mode: `color-action-primary: {teal-300}` with dark text).
 
 ---
 
@@ -124,7 +126,7 @@ Cards (2–3 tiers, ≤5 features each, recommended = inverted fill NOT ring) ·
 Accordion single-column (5–12 Qs, long answers — Radix/Headless Disclosure) · two-column grid (short answers, all visible).
 
 ## CTA (2)
-Full-width contrast block ("Ready to start?" + specific button) · inline CTA with calendar embed (early-stage, high-touch).
+Full-width contrast block (specific outcome headline + concrete button, never "Ready to start?") · inline CTA with calendar embed (early-stage, high-touch).
 
 ## Footer (2)
 Minimal (MVP, <16 pages: logo + 3–5 real links + copyright) · structured (16+ pages: link groups + legal + real social icons).
@@ -134,17 +136,17 @@ Minimal (MVP, <16 pages: logo + 3–5 real links + copyright) · structured (16+
 <section class="py-24 sm:py-32 px-6">
   <div class="mx-auto max-w-6xl grid gap-12 lg:grid-cols-2 lg:items-center">
     <div>
-      <h1 class="text-4xl sm:text-5xl font-bold leading-tight tracking-tight text-gray-900">
-        Identify at-risk students 6 weeks earlier
+      <h1 class="text-4xl sm:text-5xl font-bold leading-tight tracking-tight text-gray-900" data-sample="true">
+        Catch billing anomalies before month-end close
       </h1>
       <p class="mt-5 max-w-prose text-lg leading-relaxed text-gray-600">
-        Product scores attendance, grades, and economic data so homeroom teacher can intervene before a student drops out.
+        Your product reconciles ledger entries and invoice line items so finance teams resolve discrepancies early.
       </p>
-      <a href="/demo" class="mt-8 inline-block rounded-md bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 transition-colors">
+      <a href="/demo" class="mt-8 inline-block rounded-md bg-[#0F766E] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#0D655E] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
         See demo with sample data
       </a>
     </div>
-    <img src="/dashboard.png" alt="Product risk-score dashboard" class="rounded-lg border border-gray-200 shadow-sm lg:justify-self-end" />
+    <img src="/dashboard.png" width="1200" height="750" alt="Your product ledger reconciliation overview" class="rounded-lg border border-gray-200 shadow-sm lg:justify-self-end" />
   </div>
 </section>
 ```

@@ -74,7 +74,7 @@
   padding: 12px 24px;
   border-radius: 8px;
   font-weight: 600;
-  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, transform 150ms ease;
   cursor: pointer;
 }
 
@@ -104,7 +104,7 @@
   border-radius: 12px;
   padding: 24px;
   box-shadow: var(--shadow-md);
-  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
   cursor: pointer;
 }
 
@@ -125,10 +125,10 @@
   transition: border-color 150ms ease;
 }
 
-.input:focus {
+.input:focus-visible {
   border-color: #0F766E;
-  outline: none;
-  box-shadow: 0 0 0 3px #0F766E20;
+  outline: 2px solid #0F766E;
+  outline-offset: 2px;
 }
 ```
 
@@ -136,7 +136,6 @@
 
 ```css
 .modal-overlay {
-  background: rgba(0, 0, 0, 0.5);
   background: rgba(15, 23, 42, 0.45);
 }
 
@@ -147,6 +146,19 @@
   box-shadow: var(--shadow-xl);
   max-width: 500px;
   width: 90%;
+}
+```
+
+### Reduced Motion
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary, .btn-secondary, .card, .input {
+    transition: none;
+  }
+  .btn-primary:hover, .card:hover {
+    transform: none;
+  }
 }
 ```
 

@@ -48,8 +48,8 @@ Companion to `../SKILL.md`. Every entry: NAME · when-to-use · concrete accessi
 
 ### Interactive link card (Inclusive Components pseudo-content)
 ```html
-<article class="relative rounded-lg border border-gray-200 p-5 transition-colors duration-150
-                hover:border-blue-300 hover:shadow-md focus-within:ring-2 focus-within:ring-blue-500">
+<article class="relative rounded-lg border border-gray-200 p-5 transition-[border-color,box-shadow] duration-150 motion-reduce:transition-none
+                hover:border-[#0F766E] hover:shadow-md focus-within:ring-2 focus-within:ring-[#0F766E]">
   <h3 class="text-sm font-semibold text-gray-900">
     <a href="/dest" class="after:absolute after:inset-0 focus:outline-none">Card title</a>
   </h3>
@@ -60,24 +60,24 @@ Entire card clickable, heading stays the semantic link, `:focus-within` mirrors 
 
 ### Stat/KPI
 ```html
-<div class="rounded-lg border border-gray-200 p-5">
-  <p class="text-sm font-medium text-gray-500">Users Flagged Tinggi</p>
+<div class="rounded-lg border border-gray-200 p-5" data-sample="true">
+  <p class="text-sm font-medium text-slate-600">Flagged Accounts</p>
   <p class="mt-1 text-2xl font-semibold tabular-nums text-gray-900">24</p>
   <p class="mt-2 flex items-center gap-1 text-xs">
-    <svg aria-hidden="true" class="h-3.5 w-3.5 text-red-500"><!-- arrow-up --></svg>
-    <span class="font-medium text-red-600">+12%</span>
-    <span class="text-gray-400">vs last month</span>
+    <svg aria-hidden="true" class="h-3.5 w-3.5 text-red-600"><!-- arrow-up --></svg>
+    <span class="font-medium text-red-700">+12%</span>
+    <span class="text-slate-600">vs last month</span>
   </p>
 </div>
 ```
 
 ### Radius & shadow scale (never uniform)
-| | inputs/badges | cards | modals | pills/avatars |
-|--|--|--|--|--|
-| radius | `rounded-md` | `rounded-lg` | `rounded-xl` | `rounded-full` |
-| shadow | none | `shadow-sm` rest / `shadow-md` hover | `shadow-lg` | — |
+| | badges | inputs/buttons | cards | modals | avatars/pills |
+|--|--|--|--|--|--|
+| radius | `rounded-sm` / `rounded-full` | `rounded-md` | `rounded-lg` | `rounded-xl` | `rounded-full` |
+| shadow | none | none | `shadow-sm` rest / `shadow-md` hover | `shadow-lg` | — |
 
-Hover: `hover:shadow-md hover:-translate-y-0.5 transition-transform duration-150 ease-out`; avoid `hover:scale-105` in grids (filter K3).
+Hover: `hover:shadow-md transition-shadow duration-150 ease-out motion-reduce:transition-none`; avoid `hover:scale-105` and hover translation (filter K3, `../SKILL.md`).
 
 ---
 
@@ -85,22 +85,22 @@ Hover: `hover:shadow-md hover:-translate-y-0.5 transition-transform duration-150
 
 | Variant | When | Classes (base `px-4 py-2 rounded-md text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-offset-2`) |
 |---------|------|--------|
-| Filled/Primary | one principal CTA per area | `bg-blue-700 text-white hover:bg-blue-800 focus-visible:ring-blue-500` |
-| Tonal/Secondary | secondary action | `bg-blue-100 text-blue-900 hover:bg-blue-200` |
+| Filled/Primary | one principal CTA per area | `bg-[#0F766E] text-white hover:bg-[#0D655E] focus-visible:ring-[#0F766E]` |
+| Tonal/Secondary | secondary action | `bg-slate-100 text-slate-900 hover:bg-slate-200` |
 | Outlined | cancel/alt | `border border-gray-300 bg-white text-gray-700 hover:bg-gray-50` |
-| Text/Link | tertiary, inline | `text-blue-700 hover:underline underline-offset-4` |
+| Text/Link | tertiary, inline | `text-[#0F766E] hover:underline underline-offset-4` |
 | Ghost | toolbars, dense | `text-gray-700 hover:bg-gray-100` |
-| Destructive | delete/revoke | `bg-red-600 text-white hover:bg-red-700 focus-visible:ring-red-500` |
+| Destructive | delete/revoke | `bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-600` |
 | Icon-only | toolbar, close | `p-2` + **`aria-label`** + `<svg aria-hidden="true">` |
-| FAB / Extended FAB | single screen action (mobile) | `fixed bottom-6 right-6 rounded-xl shadow-lg` |
+| FAB / Extended FAB | single screen action (mobile) | `fixed bottom-6 right-6 rounded-lg shadow-lg` |
 | Split | one default + dropdown | button group + `aria-haspopup` chevron |
 | Loading | async in progress | `disabled` + spinner + `<span aria-live="polite">Saving…</span>` |
 
 ```html
-<button type="button" class="inline-flex items-center gap-2 rounded-md bg-blue-700 px-4 py-2
-  text-sm font-medium text-white hover:bg-blue-800 active:bg-blue-900
-  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2
-  disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150">
+<button type="button" class="inline-flex cursor-pointer items-center gap-2 rounded-md bg-[#0F766E] px-4 py-2
+  text-sm font-medium text-white hover:bg-[#0D655E] active:bg-[#0B5550]
+  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2
+  disabled:opacity-50 disabled:pointer-events-none transition-colors duration-150 motion-reduce:transition-none">
   Create your first report
 </button>
 ```
@@ -119,8 +119,8 @@ Hover: `hover:shadow-md hover:-translate-y-0.5 transition-transform duration-150
   <label for="email" class="block text-sm font-medium text-gray-900">Email</label>
   <input type="email" id="email" autocomplete="email"
     class="block w-full rounded-md border border-gray-300 px-3 py-2 text-sm
-           focus:border-blue-500 focus:ring-1 focus:ring-blue-500 focus:outline-none
-           disabled:bg-gray-50 transition-colors duration-150" />
+           focus-visible:border-[#0F766E] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F766E]
+           disabled:bg-gray-50 transition-colors duration-150 motion-reduce:transition-none" />
   <p class="text-xs text-gray-500">Helper text.</p>
 </div>
 <!-- error: border-red-500 + aria-invalid="true" aria-describedby="email-error" -->
@@ -139,7 +139,7 @@ Hover: `hover:shadow-md hover:-translate-y-0.5 transition-transform duration-150
 | Slider/range | numeric range | Radix, React Aria (`aria-valuenow/min/max`) |
 | Date picker | dates | React Aria, shadcn calendar |
 | File upload/drop | files | Carbon, React Aria DropZone |
-| Input group | prefix/suffix (Rp, %, search) | Tailwind UI |
+| Input group | prefix/suffix (`$`, `%`, search) | Tailwind Plus |
 | Number input | quantities | Carbon, Ant |
 | Validation states | every field | Carbon, WCAG |
 
@@ -167,7 +167,7 @@ Radio group skeleton:
 | Sticky/condensing | long pages | shrink height on scroll (`h-16`→`h-12`) |
 | Sidebar (collapsible) | dashboards 5–20 items | `w-64`↔`w-16`; `aria-current="page"` on active |
 | Navigation rail | tablet, 3–7 items | `w-20` icon + label stack (MD3) |
-| Bottom nav | mobile, 3–5 items | `fixed bottom-0` (`md:hidden`) |
+| Bottom nav | mobile, 3–5 items | flex child + `h-dvh` + `pb-[env(safe-area-inset-bottom)]` (never `fixed bottom-0` — see `layouts.md` §24) |
 | Tabs (underline/pill) | same-page sections | `role="tablist"/"tab"/"tabpanel"`, arrow-key nav (W3C APG) |
 | Breadcrumbs | hierarchy 3+ levels | `<nav aria-label="Breadcrumb"><ol>`, last = `aria-current="page"` |
 | Mega menu | 50+ pages | click-activated (not hover), ≤full-width panel, columns |
@@ -181,12 +181,12 @@ Top navbar (decision matrix: compact→bottom nav/hamburger, medium→rail, expa
 ```html
 <header class="fixed top-0 inset-x-0 z-50 border-b border-gray-200 bg-white">
   <nav aria-label="Global" class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
-    <a href="/"><img class="h-8 w-auto" src="/logo.svg" alt="Product home" /></a>
+    <a href="/" class="rounded-md focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"><img class="h-8 w-auto" src="/logo.svg" alt="Your product home" /></a>
     <ul role="list" class="hidden md:flex md:gap-x-8">
-      <li><a href="/dashboard" aria-current="page" class="text-sm font-medium text-gray-900">Dashboard</a></li>
-      <li><a href="/users" class="text-sm font-medium text-gray-600 hover:text-gray-900">Users</a></li>
+      <li><a href="/dashboard" aria-current="page" class="rounded-md px-1 py-0.5 text-sm font-medium text-gray-900 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">Dashboard</a></li>
+      <li><a href="/users" class="rounded-md px-1 py-0.5 text-sm font-medium text-gray-600 hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">Users</a></li>
     </ul>
-    <button type="button" class="md:hidden p-2" aria-label="Open menu" aria-expanded="false" aria-controls="m-menu">
+    <button type="button" class="cursor-pointer md:hidden rounded-md p-2 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2" aria-label="Open menu" aria-expanded="false" aria-controls="m-menu">
       <svg aria-hidden="true" class="h-6 w-6"><!-- hamburger --></svg>
     </button>
   </nav>
@@ -195,10 +195,10 @@ Top navbar (decision matrix: compact→bottom nav/hamburger, medium→rail, expa
 Tabs (W3C APG keyboard: arrows move, Home/End, Enter/Space activate):
 ```html
 <div role="tablist" aria-label="Account" class="flex border-b border-gray-200">
-  <button role="tab" aria-selected="true" aria-controls="p1" id="t1"
-    class="relative px-4 py-3 text-sm font-medium text-blue-700 after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-blue-700">General</button>
-  <button role="tab" aria-selected="false" aria-controls="p2" id="t2" tabindex="-1"
-    class="px-4 py-3 text-sm font-medium text-gray-500 hover:text-gray-700">Security</button>
+  <button type="button" role="tab" aria-selected="true" aria-controls="p1" id="t1"
+    class="relative cursor-pointer px-4 py-3 text-sm font-medium text-[#0F766E] after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-[#0F766E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">General</button>
+  <button type="button" role="tab" aria-selected="false" aria-controls="p2" id="t2" tabindex="-1"
+    class="cursor-pointer px-4 py-3 text-sm font-medium text-slate-600 hover:text-gray-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]">Security</button>
 </div>
 <div role="tabpanel" id="p1" aria-labelledby="t1" tabindex="0" class="py-4">…</div>
 <div role="tabpanel" id="p2" aria-labelledby="t2" tabindex="0" class="hidden py-4">…</div>
@@ -214,7 +214,7 @@ Tabs (W3C APG keyboard: arrows move, Home/End, Enter/Space activate):
 | List (1/2/3-line) | feeds, contacts, settings | `<ul role="list">` + leading/content/trailing |
 | Description list | read-only key-value | `<dl><dt>/<dd>` |
 | Stat/KPI tile | dashboards | see card §1 |
-| Badge/Tag | status, category (read-only) | `inline-flex rounded-md px-2 py-0.5 text-xs ring-1 ring-inset` |
+| Badge/Tag | status, category (read-only) | `inline-flex rounded-sm px-2 py-0.5 text-xs ring-1 ring-inset` (or `rounded-full`) |
 | Chip (removable) | filters | tag + close `<button aria-label>` |
 | Notification badge | counts | absolute overlay `rounded-full bg-red-600` |
 | Avatar + group | users | `rounded-full`; group `flex -space-x-2 ring-2 ring-white` |
@@ -229,19 +229,19 @@ Tabs (W3C APG keyboard: arrows move, Home/End, Enter/Space activate):
 
 ### Accessible data table
 ```html
-<div class="overflow-x-auto rounded-lg border border-gray-200" role="region" aria-label="Student data" tabindex="0">
-  <table class="min-w-full divide-y divide-gray-200 text-sm">
+<div class="overflow-x-auto rounded-lg border border-gray-200" role="region" aria-label="Account health summary" tabindex="0">
+  <table class="min-w-full divide-y divide-gray-200 text-sm" data-sample="true">
     <thead class="sticky top-0 bg-gray-50">
       <tr>
-        <th scope="col" aria-sort="ascending" class="px-4 py-3 text-left font-medium text-gray-700">Name</th>
+        <th scope="col" aria-sort="ascending" class="px-4 py-3 text-left font-medium text-gray-700">Account</th>
         <th scope="col" class="px-4 py-3 text-left font-medium text-gray-700">Status</th>
-        <th scope="col" class="px-4 py-3 text-right font-medium text-gray-700">Skor</th>
+        <th scope="col" class="px-4 py-3 text-right font-medium text-gray-700">Score</th>
       </tr>
     </thead>
     <tbody class="divide-y divide-gray-100">
-      <tr class="odd:bg-white even:bg-gray-50/50 hover:bg-blue-50/50">
-        <td class="px-4 py-3 font-medium text-gray-900">Alex Morgan</td>
-        <td class="px-4 py-3"><span class="inline-flex rounded-md bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-700 ring-1 ring-inset ring-amber-600/20">Warning</span></td>
+      <tr class="odd:bg-white even:bg-gray-50/50 hover:bg-slate-100/70">
+        <td class="px-4 py-3 font-medium text-gray-900">Your account (sample)</td>
+        <td class="px-4 py-3"><span class="inline-flex rounded-sm bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-inset ring-amber-600/20">Warning</span></td>
         <td class="px-4 py-3 text-right tabular-nums">72</td>
       </tr>
     </tbody>
@@ -254,11 +254,11 @@ For complex tables (sort/filter/paginate/virtualize) use **TanStack Table** (hea
 ```html
 <div class="flex flex-col items-center py-16 text-center">
   <div class="flex h-12 w-12 items-center justify-center rounded-full bg-gray-100">
-    <svg aria-hidden="true" class="h-6 w-6 text-gray-400"><!-- icon --></svg>
+    <svg aria-hidden="true" class="h-6 w-6 text-slate-600"><!-- icon --></svg>
   </div>
   <h3 class="mt-4 text-sm font-medium text-gray-900">No data yet</h3>
-  <p class="mt-1 text-sm text-gray-500">Import a data file to get started.</p>
-  <button type="button" class="mt-4 rounded-md bg-blue-600 px-3 py-2 text-sm font-medium text-white hover:bg-blue-700 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">Import data</button>
+  <p class="mt-1 text-sm text-gray-600">Import a data file to get started.</p>
+  <button type="button" class="mt-4 cursor-pointer rounded-md bg-[#0F766E] px-3 py-2 text-sm font-medium text-white hover:bg-[#0D655E] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">Import data</button>
 </div>
 ```
 

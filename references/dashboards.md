@@ -27,7 +27,7 @@ Companion to `../SKILL.md`. The reference for building **clean, modern admin das
 ## 0. THE 15 CLEAN-DASHBOARD PRINCIPLES (run before shipping any dashboard)
 
 1. **Tiered surface, not shadow spam** — `bg-white` content › `bg-slate-50` sidebar › `bg-slate-100` insets. Shadows ONLY for floating (modal/dropdown/tooltip); cards use `border border-slate-200`. (Geist Materials)
-2. **Radius scale, never uniform** — inputs/badges `rounded-md` (6) · cards `rounded-lg` (8) · modals `rounded-xl` (12). Child radius ≤ parent.
+2. **Radius scale, never uniform** — badges `rounded-sm`/`rounded-full` · inputs/buttons `rounded-md` · cards `rounded-lg` · modals `rounded-xl`. Child radius ≤ parent.
 3. **Borders fewer/softer/purposeful** — `border-slate-200` not harsh black; dividers only between semantically different groups. "Structure felt, not seen." (Linear 2026)
 4. **Small purposeful type** — body 13–14px (data-dense), page title `text-lg font-semibold`, section label `text-sm font-medium text-slate-500`. Big titles waste space. (PostHog/Linear density)
 5. **`tabular-nums` on ALL data** — KPIs, tables, badges. Prevents number "dance" on refresh. (Vercel guideline)
@@ -53,11 +53,11 @@ purple/indigo accent · shadow on every card · `hover:scale-*` on any element (
 
 ```html
 <div class="grid h-dvh grid-cols-[16rem_1fr] grid-rows-[3.5rem_1fr] max-md:grid-cols-1">
-  <aside class="row-span-full overflow-y-auto border-r border-slate-200 bg-slate-50 max-md:hidden" aria-label="Navigasi utama">
+  <aside class="row-span-full overflow-y-auto border-r border-slate-200 bg-slate-50 max-md:hidden" aria-label="Primary navigation">
     <!-- sidebar §2 -->
   </aside>
   <header class="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 md:px-6">
-    <button type="button" class="md:hidden -ml-2 rounded-md p-2 text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+    <button type="button" class="cursor-pointer md:hidden -ml-2 rounded-md p-2 text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
       <svg aria-hidden="true" class="h-5 w-5"><!-- hamburger --></svg>
     </button>
     <!-- breadcrumb / title §6 -->
@@ -72,9 +72,9 @@ purple/indigo accent · shadow on every card · `hover:scale-*` on any element (
 ## 2. SIDEBAR NAVIGATION
 
 ### 2a. Collapsible (w-64 ↔ w-16 rail)
-Toggle expanded/rail via CSS var `--sidebar-w`; transition `width` (not transform). Icons always visible; labels hidden in rail (Radix Tooltip shows label on hover/focus).
+Toggle expanded/rail via CSS var `--sidebar-w` on the grid track (`grid-cols-[var(--sidebar-w,16rem)_1fr]`); switch instantaneously or slide a drawer via `transform` + `opacity` (never animate `width`). Icons always visible; labels hidden in rail (Radix Tooltip shows label on hover/focus).
 ```html
-<aside class="row-span-full flex flex-col border-r border-slate-200 bg-slate-50 transition-transform duration-200 ease-out motion-reduce:transition-none" style="width:var(--sidebar-w,16rem)" aria-label="Primary navigation">
+<aside class="row-span-full flex flex-col border-r border-slate-200 bg-slate-50" style="width:var(--sidebar-w,16rem)" aria-label="Primary navigation">
   <nav class="flex-1 overflow-y-auto p-3 space-y-6"><!-- groups --></nav>
   <div class="border-t border-slate-200 p-3"><!-- §2d footer --></div>
 </aside>
@@ -85,22 +85,22 @@ NEVER left-border accent (P0 slop), no purple unless it is a supplied brand asse
 ```html
 <!-- Active -->
 <a href="/dashboard" aria-current="page"
-   class="flex items-center gap-3 rounded-lg bg-slate-100 px-2.5 py-2 text-[13px] font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2">
-  <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-teal-700"><!-- icon --></svg>Dashboard
+   class="flex items-center gap-3 rounded-lg bg-slate-100 px-2.5 py-2 text-[13px] font-medium text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">
+  <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-[var(--accent-default)]"><!-- icon --></svg>Dashboard
 </a>
 <!-- Inactive -->
 <a href="/users"
-   class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2">
-  <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-slate-400"><!-- icon --></svg>Users
+   class="flex items-center gap-3 rounded-lg px-2.5 py-2 text-[13px] text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">
+  <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-slate-500"><!-- icon --></svg>Users
 </a>
 ```
 
 ### 2c. Section headers & collapsible groups
-`<details>` = native collapse, keyboard accessible, `aria-expanded` for free. Group label `text-[11px] uppercase tracking-wide text-slate-400`. `space-y-6` between groups, `space-y-0.5` within.
+`<details>` = native collapse, keyboard accessible, `aria-expanded` for free. Group label `text-[11px] uppercase tracking-wide text-slate-600`. `space-y-6` between groups, `space-y-0.5` within.
 ```html
 <details open>
-  <summary class="flex cursor-pointer items-center justify-between px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400 hover:text-slate-600 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-teal-600">
-    Analitik
+  <summary class="flex cursor-pointer items-center justify-between px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-slate-600 hover:text-slate-900 focus-visible:rounded-md focus-visible:ring-2 focus-visible:ring-[var(--accent-default)]">
+    Analytics
     <svg aria-hidden="true" class="h-3 w-3 transition-transform duration-150 motion-reduce:transition-none"><!-- chevron --></svg>
   </summary>
   <ul role="list" class="mt-1 space-y-0.5"><!-- items --></ul>
@@ -110,14 +110,14 @@ NEVER left-border accent (P0 slop), no purple unless it is a supplied brand asse
 ### 2d. Sidebar footer (user/org switcher)
 `mt-auto` pins to bottom in flex column. Avatar `rounded-full` 32px + name + role, truncated. `chevrons-up-down` icon signals switcher.
 ```html
-<button type="button" aria-haspopup="menu" aria-expanded="false"
-  class="flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2">
+<button type="button" aria-haspopup="menu" aria-expanded="false" data-sample="true"
+  class="flex w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">
   <img src="/avatar.jpg" alt="" class="h-8 w-8 rounded-full object-cover" />
   <div class="min-w-0 flex-1">
-    <p class="truncate text-[13px] font-medium text-slate-900">Pak Ahmad</p>
-    <p class="truncate text-[11px] text-slate-500">Team lead 6A</p>
+    <p class="truncate text-[13px] font-medium text-slate-900">Your name</p>
+    <p class="truncate text-[11px] text-slate-600">Workspace owner</p>
   </div>
-  <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-slate-400"><!-- chevrons-up-down --></svg>
+  <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-slate-500"><!-- chevrons-up-down --></svg>
 </button>
 ```
 
@@ -145,23 +145,23 @@ Mobile:  [hamburger] [page-title trunc] ---spacer--- [notif] [avatar]
 | 1 | Sticky bar | `h-14` (thinner = more content space), `border-b`, `bg-white`, `z-10` |
 | 2 | Breadcrumb | `<nav aria-label="Breadcrumb"><ol>`, last = `aria-current="page"` no link. Replaces redundant page title (Notion/Retool) |
 | 3 | Global search | pill trigger (NOT full input) + `<kbd>⌘K</kbd>` → opens command palette §4. Saves width |
-| 4 | Notification bell | icon `<button>` + `aria-label="Notifikasi (3 belum dibaca)"`; static red dot — **never** `animate-pulse` (slop) |
+| 4 | Notification bell | icon `<button>` + `aria-label="Notifications (3 unread)"`; static red dot — **never** `animate-pulse` (slop) |
 | 5 | Avatar menu | `rounded-full` 32px `<button>` + `aria-haspopup="menu"`; name shown inside dropdown, not in bar |
-| 6 | Org/workspace switcher | first element; truncate name ~16ch + chevron; teal initial-badge `bg-teal-700` |
+| 6 | Org/workspace switcher | first element; truncate name ~16ch + chevron; product-accent initial-badge `bg-[var(--accent-default)]` |
 | 7 | Mobile hamburger | `md:hidden`, first-left, triggers drawer; hides breadcrumb+search on mobile |
 
 ```html
 <!-- Search trigger (pill, not input) -->
-<button type="button" aria-label="Cari (⌘K)"
-  class="hidden md:inline-flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-400 hover:border-slate-300 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2">
-  <svg aria-hidden="true" class="h-4 w-4"><!-- search --></svg>Cari...
-  <kbd class="ml-2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-400">⌘K</kbd>
+<button type="button" aria-label="Search (⌘K)"
+  class="hidden md:inline-flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm text-slate-600 hover:border-slate-300 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">
+  <svg aria-hidden="true" class="h-4 w-4"><!-- search --></svg>Search...
+  <kbd class="ml-2 rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium text-slate-600">⌘K</kbd>
 </button>
 <!-- Notification (static dot, NO pulse) -->
-<button type="button" aria-label="Notifikasi (3 belum dibaca)"
-  class="relative rounded-md p-2 text-slate-500 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2">
+<button type="button" aria-label="Notifications (3 unread)"
+  class="relative cursor-pointer rounded-md p-2 text-slate-600 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">
   <svg aria-hidden="true" class="h-5 w-5"><!-- bell --></svg>
-  <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-500"></span>
+  <span class="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-red-600"></span>
 </button>
 ```
 **Source:** Vercel/Stripe/Linear/Notion/Retool, W3C APG (breadcrumb/menu/dialog), layouts.md §19.
@@ -175,15 +175,15 @@ Mobile:  [hamburger] [page-title trunc] ---spacer--- [notif] [avatar]
 <dialog id="command-palette" aria-label="Command palette"
   class="mx-auto mt-[15vh] w-full max-w-lg rounded-xl border border-slate-200 bg-white p-0 shadow-xl backdrop:bg-black/40">
   <div class="flex items-center border-b border-slate-200 px-4">
-    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-slate-400"><!-- search --></svg>
+    <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-slate-500"><!-- search --></svg>
     <input type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list"
-      class="w-full border-0 bg-transparent py-3 pl-3 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-0"
-      placeholder="Type a command atau cari..." />
+      class="w-full border-0 bg-transparent py-3 pl-3 text-sm text-slate-900 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
+      placeholder="Type a command or search..." />
   </div>
   <ul id="cmd-list" role="listbox" class="max-h-72 overflow-y-auto p-2">
     <li role="option" aria-selected="true" class="flex items-center gap-3 rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-900">
-      <svg aria-hidden="true" class="h-4 w-4 text-slate-500"><!-- icon --></svg>Dashboard
-      <kbd class="ml-auto rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-mono text-slate-500">⌘D</kbd>
+      <svg aria-hidden="true" class="h-4 w-4 text-slate-600"><!-- icon --></svg>Dashboard
+      <kbd class="ml-auto rounded bg-slate-200 px-1.5 py-0.5 text-[11px] font-mono text-slate-600">⌘D</kbd>
     </li>
   </ul>
 </dialog>
@@ -204,10 +204,10 @@ Mobile:  [hamburger] [page-title trunc] ---spacer--- [notif] [avatar]
 
 ### Canonical sequence (each row = different anatomy + weight)
 ```
-1. KPI row        4 cards (sparklines)          grid sm:grid-cols-2 xl:grid-cols-4  gap-4
-2. Hero + side    chart 2fr / panel 1fr         lg:grid-cols-[2fr_1fr]              gap-4
-3. Ranking+heat   2 charts                      lg:grid-cols-2
-4. Data table     full width drill-down         col-span-full
+1. KPI row        1 lead (sm:col-span-2) + 2–3 cards  grid sm:grid-cols-2 xl:grid-cols-4 gap-4
+2. Hero + side    chart 2fr / panel 1fr               lg:grid-cols-[2fr_1fr]             gap-4
+3. Ranking+heat   2 charts                            lg:grid-cols-2
+4. Data table     full width drill-down               col-span-full
 ```
 
 ### Widget card chrome (universal)
@@ -216,15 +216,15 @@ Header (title + action) + body. `border-b` separates metadata from data.
 <article class="rounded-lg border border-slate-200 bg-white">
   <header class="flex items-center justify-between border-b border-slate-100 px-5 py-4">
     <div>
-      <h2 class="text-sm font-semibold text-slate-900">Tren Risiko Bulanan</h2>
-      <p class="mt-0.5 text-xs text-slate-500">Rata-rata per minggu</p>
+      <h2 class="text-sm font-semibold text-slate-900">Monthly Risk Trend</h2>
+      <p class="mt-0.5 text-xs text-slate-600">Weekly average</p>
     </div>
     <!-- period toggle §7b / action button -->
   </header>
   <div class="px-5 py-4"><!-- chart/list/table --></div>
 </article>
 ```
-Hover on INTERACTIVE cards only: `hover:shadow-sm hover:border-slate-300 transition-[box-shadow,border-color] duration-150` (NEVER scale).
+Hover on INTERACTIVE cards only: `hover:shadow-sm hover:border-slate-300 transition-[box-shadow,border-color] duration-150 motion-reduce:transition-none` (NEVER scale).
 
 ### Bento overview (must have dominant cell)
 ```html
@@ -252,17 +252,16 @@ Dominant ≥`col-span-2 row-span-2` else it's a uniform card grid (slop). Mix co
 ## 6. KPI / STAT CARDS
 
 ### Anatomy (4 layers)
-`label` (sm muted) → `value` (2xl semibold tabular-nums) → `delta` (arrow+%+period) → `sparkline` (optional, aria-hidden).
+`label` (sm muted) → `value` (2xl semibold tabular-nums) → `delta` (arrow+%+period) → `sparkline` (with own `role="img"` + `aria-label`, or `aria-hidden="true"` when text covers it).
 ```html
-<article class="rounded-lg border border-slate-200 bg-white p-5"
-  role="img" aria-label="Users Flagged Tinggi: 24, naik 12% vs last month">
-  <p class="text-sm font-medium text-slate-500">Users Flagged Tinggi</p>
+<article class="rounded-lg border border-slate-200 bg-white p-5" data-sample="true">
+  <p class="text-sm font-medium text-slate-600">Flagged Accounts</p>
   <p class="mt-1 text-2xl font-semibold tabular-nums text-slate-900">24</p>
   <div class="mt-2 flex items-center gap-1.5">
-    <span class="inline-flex items-center gap-0.5 rounded-md bg-red-50 px-1.5 py-0.5 text-xs font-medium tabular-nums text-red-700 ring-1 ring-inset ring-red-600/20">
+    <span class="inline-flex items-center gap-0.5 rounded-sm bg-red-50 px-1.5 py-0.5 text-xs font-medium tabular-nums text-red-700 ring-1 ring-inset ring-red-600/20">
       <svg aria-hidden="true" class="h-3 w-3" fill="none" viewBox="0 0 12 12"><path d="M6 2v8M6 2l3 3M6 2L3 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>+12%
     </span>
-    <span class="text-xs text-slate-400">vs last month</span>
+    <span class="text-xs text-slate-600">vs last month</span>
   </div>
 </article>
 ```
@@ -270,9 +269,9 @@ Dominant ≥`col-span-2 row-span-2` else it's a uniform card grid (slop). Mix co
 ### Grid
 `grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4` — 4-up desktop, 2×2 tablet, stacked mobile. Hero metric → `sm:col-span-2` + `text-3xl` + embedded sparkline (breaks 4-box monotony, Vercel/Mixpanel).
 
-### ⚠️ Delta semantic INVERSION (critical for Product)
+### Delta semantic INVERSION (critical for Product)
 Direction (↑↓) ≠ judgment (good/bad). Decouple them — caller decides intent per metric:
-- **"Users Flagged"**: ↑ = red (bad), ↓ = emerald (good)
+- **"Flagged Accounts"**: ↑ = red (bad), ↓ = emerald (good)
 - **"Completion"**: ↑ = emerald (good), ↓ = red (bad)
 ```ts
 type DeltaIntent = "positive" | "negative" | "neutral";
@@ -282,18 +281,18 @@ const badge: Record<DeltaIntent,string> = {
   neutral:  "bg-slate-50 text-slate-600 ring-slate-500/20",
 };
 ```
-Color = intent, arrow = direction. Screen readers get full context via card `aria-label`. (Mixpanel/PostHog)
+Color = intent, arrow = direction. Screen readers read the text + arrow status directly. (Mixpanel/PostHog)
 
 ### Progress vs target (linear, dashboard-dense)
 ```html
-<div class="mt-3">
-  <div class="flex justify-between text-xs text-slate-500"><span>Completion</span><span class="tabular-nums">78% / 85%</span></div>
-  <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100" aria-label="Completion 78% of target 85%">
+<div class="mt-3" data-sample="true">
+  <div class="flex justify-between text-xs text-slate-600"><span>Completion (Below target)</span><span class="tabular-nums">78% / 85%</span></div>
+  <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow="78" aria-valuemin="0" aria-valuemax="100" aria-label="Completion 78% of target 85% (Below target)">
     <div class="h-full rounded-full bg-[var(--accent-default)] transition-transform duration-200 ease-out motion-reduce:transition-none" style="width:100%;transform:scaleX(.78);transform-origin:left"></div>
   </div>
 </div>
 ```
-Color logic: ≥target teal · 70–84% amber · <70% red. **Source:** Tremor, Vercel Analytics, Stripe, Mixpanel, charts.md §6, WCAG 1.4.1/4.1.2.
+Color + text status logic: ≥target product accent ("On track") · 70–84% amber ("Behind") · <70% red ("At risk") — never color alone. **Source:** Tremor, Vercel Analytics, Stripe, Mixpanel, charts.md §6, WCAG 1.4.1/4.1.2.
 
 ---
 
@@ -306,19 +305,19 @@ Largest block, `aspect-[16/9]` desktop → `4/3` mobile, fixed height `h-64` (av
 
 ### 7b. Segmented period toggle (inside card header, not external)
 ```html
-<div role="tablist" aria-label="Periode" class="flex rounded-md border border-slate-200 p-0.5">
-  <button role="tab" aria-selected="true" class="rounded px-2.5 py-1 text-xs font-medium text-slate-900 bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">7d</button>
-  <button role="tab" aria-selected="false" class="rounded px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">30d</button>
-  <button role="tab" aria-selected="false" class="rounded px-2.5 py-1 text-xs font-medium text-slate-500 hover:text-slate-700 focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-1">90d</button>
+<div role="tablist" aria-label="Period" class="flex rounded-md border border-slate-200 p-0.5">
+  <button type="button" role="tab" aria-selected="true" tabindex="0" class="cursor-pointer rounded-sm px-2.5 py-1 text-xs font-medium text-slate-900 bg-slate-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-1">7d</button>
+  <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cursor-pointer rounded-sm px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-1">30d</button>
+  <button type="button" role="tab" aria-selected="false" tabindex="-1" class="cursor-pointer rounded-sm px-2.5 py-1 text-xs font-medium text-slate-600 hover:text-slate-900 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-1">90d</button>
 </div>
 ```
-Compact, inline → chart transitions immediately on switch. (Stripe/Vercel/shadcnblocks)
+Compact, inline → chart transitions immediately on switch; update `tabindex="0"`/`-1` with arrow keys per §8c. (Stripe/Vercel/shadcnblocks)
 
 ### 7c. Ranking horizontal bar (no axes needed)
 ```html
-<div class="flex items-center gap-3">
-  <span class="w-24 shrink-0 truncate text-sm text-slate-700">Kelas 7A</span>
-  <div class="relative h-2 flex-1 rounded-full bg-slate-100"><div class="absolute inset-y-0 left-0 rounded-full bg-teal-600" style="width:85%"></div></div>
+<div class="flex items-center gap-3" data-sample="true">
+  <span class="w-24 shrink-0 truncate text-sm text-slate-700">North Region</span>
+  <div class="relative h-2 flex-1 rounded-full bg-slate-100"><div class="absolute inset-y-0 left-0 rounded-full bg-[var(--accent-default)]" style="width:85%"></div></div>
   <span class="w-12 shrink-0 text-right text-sm font-medium tabular-nums text-slate-900">85%</span>
 </div>
 ```
@@ -328,10 +327,10 @@ Sorted descending = self-explanatory hierarchy. (Tremor BarList)
 height 32–48px · `dot={false}` · NO axes/grid/tooltip · `isAnimationActive={false}` · `aria-hidden="true"` (card carries label). Color follows delta sentiment.
 
 ### 7e. Calendar heatmap (completion)
-52 weeks × 7 days, cell 11×11px gap 3px, single-hue teal sequential (`var(--surface-muted)`→`var(--accent-default)`), tooltip on hover, `role="img"`+`aria-label`. Never rainbow. (GitHub graph)
+52 weeks × 7 days, cell 11×11px gap 3px, single-hue product-accent sequential (`var(--surface-muted)`→`var(--accent-default)`), tooltip on hover, `role="img"`+`aria-label`. Never rainbow. (GitHub graph)
 
 ### 7f. Hover tooltip card
-`rounded-lg border border-slate-200 bg-white shadow-[0_4px_16px_rgba(15,23,42,0.08)]` — date label + dot+name+value (right-aligned `tabular-nums`). Fade 150ms, no spring/scale. **Source:** Tremor, Vercel, Stripe, charts.md §2.
+`rounded-md border border-slate-200 bg-white shadow-[0_4px_16px_rgba(15,23,42,0.08)]` — date label + dot+name+value (right-aligned `tabular-nums`). Fade 150ms, no spring/scale. **Source:** Tremor, Vercel, Stripe, charts.md §2.
 
 ---
 
@@ -340,8 +339,8 @@ height 32–48px · `dot={false}` · NO axes/grid/tooltip · `isAnimationActive=
 ### Composite anatomy (top→bottom)
 ```
 SAVED VIEWS TABS (role=tablist, border-b)
-FILTER BAR (sticky, role=toolbar): [📅 date] [Group ③] [Status ▾] ··· [🔍 search]
-APPLIED CHIPS (conditional, flex-wrap): Filter: [Kelas 6A ×] [Risiko Tinggi ×]  Hapus semua
+FILTER BAR (sticky, role=toolbar): [Date] [Group 3] [Status v] ... [Search]
+APPLIED CHIPS (conditional, flex-wrap): Filter: [North Region x] [High Risk x]  Clear all
 ```
 
 ### 8a. Horizontal filter bar (NOT sidebar for SaaS, ≤6–8 filters — Baymard)
@@ -349,8 +348,8 @@ APPLIED CHIPS (conditional, flex-wrap): Filter: [Kelas 6A ×] [Risiko Tinggi ×]
 <div class="sticky top-14 z-20 border-b border-slate-200 bg-white">
   <div class="flex items-center gap-2 px-4 py-2 sm:px-6" role="toolbar" aria-label="Filter data">
     <button type="button" aria-haspopup="listbox" aria-expanded="false"
-      class="inline-flex items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2 transition-colors">
-      Status Risiko <svg aria-hidden="true" class="h-3 w-3 text-slate-400"><!-- chevron --></svg>
+      class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2 transition-colors duration-150 motion-reduce:transition-none">
+      Risk Status <svg aria-hidden="true" class="h-3 w-3 text-slate-500"><!-- chevron --></svg>
     </button>
   </div>
 </div>
@@ -358,29 +357,29 @@ APPLIED CHIPS (conditional, flex-wrap): Filter: [Kelas 6A ×] [Risiko Tinggi ×]
 Eliminates sidebar → full content width. (Linear/Stripe/PostHog)
 
 ### 8b. Date-range picker (presets + 2 calendars)
-React Aria DateRangePicker pattern: trigger → `role="dialog"` popover with preset buttons left (Today / 7 days / This month / Quarter / Year) + 2 month grids. Selected preset `bg-teal-50 text-teal-800`. Presets = 80% of use without touching calendar.
+React Aria DateRangePicker pattern: trigger → `role="dialog"` popover with preset buttons left (Today / 7 days / This month / Quarter / Year) + 2 month grids. Selected preset `bg-[var(--accent-subtle)] text-slate-900 font-medium`. Presets = 80% of use without touching calendar.
 
 ### 8c. Segmented control — semantic choice
-- switches content panel → `role="tablist"` (underline `after:h-0.5 after:bg-teal-700`)
+- switches content panel → `role="tablist"` (underline `after:h-0.5 after:bg-[var(--accent-default)]`)
 - mutually-exclusive toggle → `role="radiogroup"` (container `bg-slate-100 p-0.5`, active pill `bg-white shadow-sm`)
 Roving tabindex (`tabindex="-1"` on inactive) → arrow-key nav (W3C APG).
 
 ### 8d. Multi-select dropdown
-Trigger shows count badge (`Group ③`); `role="listbox" aria-multiselectable="true"`; search inside when >7 options; selected = teal check icon (not checkbox).
+Trigger shows count badge (`Group (3)`); `role="listbox" aria-multiselectable="true"`; search inside when >7 options; selected = product-accent check icon (not checkbox).
 
 ### 8e. Filter chips (removable, appear only when active)
 ```html
-<span class="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2 py-0.5 text-xs font-medium text-teal-800 ring-1 ring-inset ring-teal-600/20">
-  Kelas 6A
-  <button type="button" aria-label="Remove Group 6 filter" class="ml-0.5 rounded-sm p-0.5 text-teal-600 hover:bg-teal-100 focus-visible:ring-2 focus-visible:ring-teal-600">
+<span class="inline-flex items-center gap-1 rounded-sm bg-[var(--accent-subtle)] px-2 py-0.5 text-xs font-medium text-slate-900 ring-1 ring-inset ring-slate-300">
+  North Region
+  <button type="button" aria-label="Remove North Region filter" class="ml-0.5 cursor-pointer rounded-sm p-0.5 text-slate-700 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)]">
     <svg aria-hidden="true" class="h-3 w-3"><!-- x --></svg>
   </button>
 </span>
 ```
-`ring-1 ring-inset` (not border-l-4). Status chip uses semantic color + text label. "Hapus semua" = text-link at END of row.
+`ring-1 ring-inset` (not border-l-4). Status chip uses semantic color + text label. "Clear all" = text-link at END of row.
 
-### 8f. Search (expand-on-focus)
-`type="search"` + leading icon + `w-48 focus:w-64` + `sr-only` label. **Source:** Baymard, Pencil&Paper, React Aria, W3C APG (Tabs/Radio), Linear/PostHog/Stripe.
+### 8f. Search (command trigger or fixed-width input)
+`type="search"` + leading icon + fixed `w-56` (avoid animating `width` on focus) + `sr-only` label. **Source:** Baymard, Pencil&Paper, React Aria, W3C APG (Tabs/Radio), Linear/PostHog/Stripe.
 
 ---
 
@@ -390,13 +389,13 @@ Trigger shows count badge (`Group ③`); `role="listbox" aria-multiselectable="t
 
 ### 9a. Base (semantic + scrollable)
 ```html
-<div class="overflow-x-auto rounded-lg border border-slate-200" role="region" aria-label="Daftar users flagged" tabindex="0">
-  <table class="min-w-full divide-y divide-slate-200 text-sm">
+<div class="overflow-x-auto rounded-lg border border-slate-200" role="region" aria-label="Flagged accounts table" tabindex="0">
+  <table class="min-w-full divide-y divide-slate-200 text-sm" data-sample="true">
     <thead class="sticky top-0 z-10 bg-slate-50">
-      <tr><th scope="col" class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-500">Name</th></tr>
+      <tr><th scope="col" class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-slate-600">Name</th></tr>
     </thead>
     <tbody class="divide-y divide-slate-100 bg-white">
-      <tr class="hover:bg-teal-50/40 transition-colors duration-150"><td class="px-4 py-3 text-slate-900">Alex Morgan</td></tr>
+      <tr class="hover:bg-slate-50 transition-colors duration-150 motion-reduce:transition-none"><td class="px-4 py-3 text-slate-900">Your account</td></tr>
     </tbody>
   </table>
 </div>
@@ -406,8 +405,8 @@ Trigger shows count badge (`Group ③`); `role="listbox" aria-multiselectable="t
 ### 9b. Key decisions
 | Aspect | Decision | Why |
 |---|---|---|
-| Density | Comfortable 52px default (`px-4 py-3.5 text-sm`); Compact 36px opt (`px-3 py-2 text-xs`) | guru ≠ power-user |
-| Row distinction | `divide-y` + hover, NOT zebra | zebra+hover+selection = 3 bg clash; zebra only for wide absensi table |
+| Density | Comfortable 52px default (`px-4 py-3.5 text-sm`); Compact 36px opt (`px-3 py-2 text-xs`) | match operator vs power-user workflow |
+| Row distinction | `divide-y` + hover, NOT zebra | zebra+hover+selection = 3 bg clash; zebra only for wide dense log tables |
 | Sort | `<button>` inside `<th>` + `aria-sort` ONLY on active sorted col | MDN/W3C; never th onClick |
 | Selection | checkbox col + floating bottom bar | Linear/shadcn; non-intrusive |
 | Row actions | ellipsis `⋮` → Radix dropdown (max 5–7, destructive last+red) | declutters row |
@@ -417,18 +416,18 @@ Trigger shows count badge (`Group ③`); `role="listbox" aria-multiselectable="t
 
 ### 9c. Inline status badge
 ```html
-<span class="inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset bg-red-50 text-red-700 ring-red-600/20">Tinggi</span>
-<!-- Sedang: bg-amber-50 text-amber-700 ring-amber-600/20 · Rendah: bg-emerald-50 text-emerald-700 ring-emerald-600/20 -->
+<span class="inline-flex items-center rounded-sm px-2 py-0.5 text-xs font-medium ring-1 ring-inset bg-red-50 text-red-700 ring-red-600/20">High</span>
+<!-- Medium: bg-amber-50 text-amber-800 ring-amber-600/20 · Low: bg-emerald-50 text-emerald-700 ring-emerald-600/20 -->
 ```
 
 ### 9d. Floating bulk-action bar (appears on selection)
 ```html
-<div role="toolbar" aria-label="Aksi massal"
-  class="fixed bottom-6 left-1/2 z-30 -translate-x-1/2 flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 shadow-lg motion-safe:animate-[slideUp_200ms_ease-out]">
-  <span class="text-sm font-medium tabular-nums text-slate-700">3 dipilih</span>
+<div role="toolbar" aria-label="Bulk actions"
+  class="fixed bottom-6 left-1/2 z-30 -translate-x-1/2 flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 shadow-lg transition-opacity duration-200 motion-reduce:transition-none">
+  <span class="text-sm font-medium tabular-nums text-slate-700">3 selected</span>
   <span class="h-4 w-px bg-slate-200" aria-hidden="true"></span>
-  <button type="button" class="rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2">Export CSV</button>
-  <button type="button" class="rounded-md px-3 py-1.5 text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2">Hapus</button>
+  <button type="button" class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">Export CSV</button>
+  <button type="button" class="cursor-pointer rounded-md px-3 py-1.5 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2">Delete</button>
 </div>
 ```
 **Source:** TanStack v8, shadcn data-table, MUI DataGrid (pinning/a11y), MDN aria-sort, Stanford a11y (sticky header), setproduct (pagination), components.md §5.
@@ -437,11 +436,11 @@ Trigger shows count badge (`Group ③`); `role="listbox" aria-multiselectable="t
 
 ## 10. STATES — empty / loading / error / zero
 
-Never a blank area. NNG 2025: 92% of AI dashboards ship no empty state — anti-slop must-have.
+Never a blank area — empty, loading, error, and zero states are mandatory on every dashboard widget.
 
 ### 10a. Skeleton (mirror shape, not spinner)
 ```html
-<div aria-busy="true" aria-label="Memuat data..." class="rounded-lg border border-slate-200 p-5 space-y-3">
+<div aria-busy="true" aria-label="Loading data..." class="rounded-lg border border-slate-200 p-5 space-y-3">
   <div class="h-3 w-24 rounded-md bg-slate-200 animate-pulse motion-reduce:animate-none"></div>
   <div class="h-7 w-16 rounded-md bg-slate-200 animate-pulse motion-reduce:animate-none"></div>
   <div class="h-3 w-20 rounded-md bg-slate-100 animate-pulse motion-reduce:animate-none"></div>
@@ -452,12 +451,12 @@ Mirror final shape → no CLS. `aria-busy` announces once. Neutral gray (no bran
 ### 10b. Empty (icon + title + desc + ONE CTA)
 ```html
 <div class="flex flex-col items-center py-16 text-center">
-  <div class="flex h-12 w-12 items-center justify-center rounded-full bg-teal-50">
-    <svg aria-hidden="true" class="h-6 w-6 text-teal-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+  <div class="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100">
+    <svg aria-hidden="true" class="h-6 w-6 text-[var(--accent-default)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
   </div>
   <h3 class="mt-4 text-sm font-medium text-slate-900">No data yet</h3>
-  <p class="mt-1 max-w-[28ch] text-sm text-slate-500">Import a data file to begin monitoring activity.</p>
-  <button type="button" class="mt-5 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2">Import data</button>
+  <p class="mt-1 max-w-[28ch] text-sm text-slate-600">Import a data file to begin monitoring activity.</p>
+  <button type="button" class="mt-5 cursor-pointer rounded-md bg-[var(--accent-default)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--accent-hover)] transition-colors duration-150 motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">Import data</button>
 </div>
 ```
 
@@ -467,9 +466,9 @@ Mirror final shape → no CLS. `aria-busy` announces once. Neutral gray (no bran
   <div class="flex h-10 w-10 items-center justify-center rounded-full bg-red-50">
     <svg aria-hidden="true" class="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
   </div>
-  <h3 class="mt-3 text-sm font-medium text-slate-900">Gagal memuat data</h3>
-  <p class="mt-1 text-sm text-slate-500">Periksa koneksi internet atau coba lagi.</p>
-  <button type="button" class="mt-4 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2">Try again</button>
+  <h3 class="mt-3 text-sm font-medium text-slate-900">Unable to load data</h3>
+  <p class="mt-1 text-sm text-slate-600">Check your connection or try again.</p>
+  <button type="button" class="mt-4 cursor-pointer rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50 transition-colors duration-150 motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-[var(--accent-default)] focus-visible:ring-offset-2">Try again</button>
 </div>
 ```
 Outlined retry (non-aggressive); human copy; red semantic only on icon.
@@ -478,7 +477,7 @@ Outlined retry (non-aggressive); human copy; red semantic only on icon.
 Render axes + buckets with zero values + explicit `domain={[0,10]}` (else bars invisible) + subtle annotation "No events recorded this period". Guard divide-by-zero: `total>0 ? v/total*100 : 0`. Never collapse to empty state.
 
 ### 10e. Refresh (stale-while-revalidate)
-Show stale data + corner spinner (`role="status"`), never blank the widget. Table: `opacity-50 pointer-events-none` + centered overlay spinner + `sr-only "Memuat"`.
+Show stale data + corner spinner (`role="status"`), never blank the widget. Table: `opacity-50 pointer-events-none` + centered overlay spinner + `sr-only "Loading"`.
 
 ### 10f. Per-widget Suspense (Next.js 15)
 Each widget = independent `<Suspense fallback={<Skeleton/>}>` boundary → fast KPI paint even if chart query slow. Server Components fetch; each can have own error boundary.
@@ -487,7 +486,7 @@ Each widget = independent `<Suspense fallback={<Skeleton/>}>` boundary → fast 
   <Suspense fallback={<KpiSkeleton/>}><KpiCards/></Suspense>
   <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
     <Suspense fallback={<ChartSkeleton/>}><RiskChart/></Suspense>
-    <Suspense fallback={<ChartSkeleton/>}><StudentTable/></Suspense>
+    <Suspense fallback={<ChartSkeleton/>}><SummaryTable/></Suspense>
   </div>
 </main>
 ```
@@ -501,7 +500,7 @@ Each widget = independent `<Suspense fallback={<Skeleton/>}>` boundary → fast 
 ```css
 :root{
   /* semantic surfaces — elevation via lightness, NOT shadow */
-  --surface-page:#f8fafc; --surface-card:#ffffff; --surface-elevated:#fcfcfd; --surface-overlay:#ffffff;
+  --surface-page:#f8fafc; --surface-card:#ffffff; --surface-inset:#f1f5f9; --surface-overlay:#ffffff;
   --border-default:#e2e8f0; --border-muted:#f1f5f9; --border-focus:var(--accent-default);
   --text-primary:#0f172a; --text-body:#334155; --text-muted:#64748b; --text-on-accent:#fff;
   /* accent restrained: interactive + focal only */
@@ -523,7 +522,7 @@ Each widget = independent `<Suspense fallback={<Skeleton/>}>` boundary → fast 
 ```
 
 ### Surface elevation model
-Light: page `#f8fafc` < card `#fff` < inset `#fcfcfd`. Dark: `#0f1419` < `#1c2127` < `#242a31` (warm dark, NEVER pure black). Use the product hue lightened in dark mode to meet contrast.
+Light: inset `#f1f5f9` < page `#f8fafc` < card `#fff`. Dark: `#0f1419` < `#1c2127` < `#242a31` (warm dark, NEVER pure black). Use the product hue lightened in dark mode to meet contrast.
 
 ### Accent restraint rule
 Product accent ONLY at: primary buttons · active nav · focus rings · chart primary series · link hover · success badge. **Never:** card/section backgrounds, gradients, borders-everywhere, icon-bg squares. Accent = signal, not decoration.
@@ -531,10 +530,10 @@ Product accent ONLY at: primary buttons · active nav · focus rings · chart pr
 ### Contrast verified (WCAG AA)
 | Pair | Ratio |
 |---|---|
-| text-body #334155 on white | 7.4:1 AAA |
+| text-body #334155 on white | 10.35:1 AAA |
 | text-muted #64748b on white | 4.6:1 AA |
 | Product accent on white | verify contrast for the selected hue |
-| accent-dark #2dd4bf on #1c2127 | 6.8:1 AAA |
+| accent-dark #2dd4bf on #1c2127 | 8.7:1 AAA |
 | risk-high #b91c1c on #fef2f2 | 5.9:1 AA |
 **Source:** shadcn theming, Tremor, IBM Carbon (3-tier/4-theme), Linear "calmer interface", MD3 surface tint, WebAIM, Refactoring UI.
 

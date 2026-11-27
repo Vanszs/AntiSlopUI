@@ -30,7 +30,7 @@ The two relaxations it *is* allowed to request are listed in §5 and nowhere els
 ## 1. The rubric — score before you decorate
 
 Weights mirror the Awwwards evaluation system (Design 40 · Usability 30 ·
-Creativity 20 · Content 10). Score each criterion 0–10, multiply by weight, sum.
+Creativity 20 · Content 10). Score each criterion 0–10, multiply by weight, sum, and divide by 100 (0–10 scale).
 
 | Criterion | Weight | What earns points | What loses points |
 |---|---|---|---|
@@ -61,7 +61,7 @@ page ships at "solid", not "premium".
 | Reduced motion | full parity — content identical, no spatial motion, no autoplay | OS setting + reload |
 | Keyboard | every action reachable, no trap, `focus-visible` visible on every stop | tab through |
 | Mobile | usable at 375px: no horizontal scroll, tap targets ≥44px, no hover-only reveal | device emulation |
-| Contrast | 4.5:1 body, 3:1 large/UI, light and dark | contrast checker |
+| Contrast | 4.5:1 body, 3:1 large/UI (light, plus dark if supplied) | contrast checker |
 | Content | zero invented numbers, logos, or testimonials | manual read |
 
 ## 3. Craft patterns and their cost
@@ -74,7 +74,7 @@ be paid for is slop with better marketing.
 | Kinetic display type | Concept expression, one hero moment | 1 animated text component, ≤2 animated properties | Settles to static; `prefers-reduced-motion` renders the final frame immediately |
 | Route / section transition | Continuity between views | Canonical route limit (≤300ms); no §5 OVERRIDE applies to routes | Skipped entirely under reduced motion; no transition on back-navigation |
 | Scroll choreography | Rhythm across sections | max 1 trigger per section, fires once; only the hero choreography duration may use the §5 `OVERRIDE`; `transform`/`opacity` only | No pinning longer than one viewport; no scroll-jack; native scroll always wins |
-| 3D / WebGL accent | Memorability where the product is spatial | ≤800KB gzip, one canvas, capped DPR | Static poster fallback; paused off-screen; paused under reduced motion; no autoplay audio |
+| 3D / WebGL accent | Memorability where the product is spatial | ≤200KB gzip, one canvas, capped DPR | Static poster fallback; paused off-screen; paused under reduced motion; no autoplay audio |
 | Custom cursor | Tone, if the brand is the tool | 1 layer, must not hide the native affordance for text/links | Keyboard path unaffected; disabled under reduced motion and on touch |
 | Video loop | Atmosphere or product proof | ≤2MB, muted, `playsinline`, poster, `preload="metadata"` | Visible pause control; paused off-screen and under reduced motion |
 | Oversized editorial type | Confidence, hierarchy | fluid `clamp()`, measure ≤2 lines, ≤3 words per line | Reflows at 375px without clipping; no `text-*`-only headline without a semantic heading |
@@ -109,7 +109,7 @@ Both relaxations remain pausable and static under reduced motion. Hovers and non
 1. Confirm the tier applies (§0). If not, refuse and ship solid.
 2. Run the Pre-Delivery Audit in `../SKILL.md` first. A P0 fail, or 3+ P0/HIGH tells, denies the tier — do not
    decorate a page that has not passed the Delivery gate.
-3. Measure the §2 gates. Record numbers, not impressions.
+3. Measure the §2 gates. Record numbers, not impressions. Unreleased pages without Lighthouse or field data mark performance gates `UNVERIFIED` and cannot claim the craft tier until measured.
 4. Score the §1 rubric. Fix the weakest criterion before adding any §3 pattern.
 5. Add craft patterns only while budget remains. Each one needs a one-line reason
    tied to content.

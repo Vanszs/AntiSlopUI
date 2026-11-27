@@ -19,7 +19,10 @@ MARKERS = ("<!-- stats:begin -->", "<!-- stats:end -->")
 
 def compute(root=ROOT):
     root = Path(root)
-    rows = lambda path: sum(1 for _ in csv.reader((root / path).open(encoding="utf-8"))) - 1
+
+    def rows(path):
+        with (root / path).open(encoding="utf-8") as f:
+            return sum(1 for _ in csv.reader(f)) - 1
     values = [
         ("Skills", int((root / "SKILL.md").is_file()) + sum(1 for p in root.glob("*/SKILL.md") if p.is_file())),
         ("Markdown files", sum(1 for p in root.rglob("*.md") if not _excluded(p))),

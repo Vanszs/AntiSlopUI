@@ -123,7 +123,7 @@ directory relative to itself. Full workflow, domains, stacks and the post-filter
 AntiSlopUI/
 ├── SKILL.md                     # the skill: gates, tables, terms, audit
 ├── references/
-│   ├── slop-uiux-patterns.md    # 126 tell rows: TELL → WHY-SLOP → FIX → SEVERITY
+│   ├── slop-uiux-patterns.md    # 132 tell rows: TELL → WHY-SLOP → FIX → SEVERITY
 │   ├── slop-code-patterns.md    # React/TSX/a11y code-level tells
 │   ├── layouts.md               # 25 numbered layout patterns
 │   ├── typography.md            # pairings, modular scales, clamp() recipes
@@ -135,11 +135,11 @@ AntiSlopUI/
 │   ├── awards-craft.md          # opt-in craft tier, scored rubric, hard gates
 │   └── research.md              # CSV generator workflow + post-filter
 ├── ui-ux-pro-max/
-│   ├── scripts/                 # search.py, core.py, design_system.py
+│   ├── scripts/                 # search.py, core.py, design_system.py, formatters.py
 │   ├── data/                    # CSV databases (query via search.py)
 │   └── LICENSE                  # upstream MIT notice + local modifications
 ├── scripts/                     # contributor tooling; not needed to use the skill
-│   ├── validate.py              # 23 repository checks
+│   ├── validate.py              # 24 repository checks
 │   ├── audit.py                 # artifact gate (bans, glass, motion, layout)
 │   ├── stats.py                 # recompute/splice the stats block below
 │   ├── toc.py                   # regenerate every ## Contents index
@@ -154,7 +154,7 @@ AntiSlopUI/
 Claims here are checked, not asserted:
 
 ```bash
-python3 scripts/validate.py       # 23 structural + semantic checks, non-zero exit on failure
+python3 scripts/validate.py       # 24 structural + semantic checks, non-zero exit on failure
 python3 scripts/audit.py .        # artifact gate across docs and code
 python3 scripts/golden.py         # semantic snapshot: filtered generator output must not drift
 python3 scripts/stats.py          # recompute the stats block from the CSVs

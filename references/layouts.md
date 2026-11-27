@@ -128,10 +128,10 @@ Tailwind: `grid grid-cols-[1fr_min(42rem,100%)_1fr] px-4` → children `col-star
 **When:** feature showcases, product overviews, Apple-style marketing. MUST have a dominant 2×2 cell + mixed small cells (else it's a card grid).
 ```html
 <div class="grid grid-cols-4 grid-rows-3 gap-4 max-md:grid-cols-2">
-  <div class="col-span-2 row-span-2 rounded-xl bg-slate-100 p-6">…dominant…</div>
-  <div class="rounded-xl bg-slate-100 p-6">…small…</div>
-  <div class="rounded-xl bg-slate-100 p-6">…small…</div>
-  <div class="col-span-2 rounded-xl bg-slate-100 p-6">…wide…</div>
+  <div class="col-span-2 row-span-2 rounded-lg bg-slate-100 p-6">…dominant…</div>
+  <div class="rounded-lg bg-slate-100 p-6">…small…</div>
+  <div class="rounded-lg bg-slate-100 p-6">…small…</div>
+  <div class="col-span-2 rounded-lg bg-slate-100 p-6">…wide…</div>
 </div>
 ```
 **Responsive:** 4-col → 2-col → 1-col. **Motion:** stagger reveal within canonical motion limits.
@@ -225,8 +225,8 @@ Tailwind v4 native (`@container`, `@md:`). Source: web.dev, MDN.
 **When:** minimal landing, single-CTA pages. Logo top-left → CTA top-right → diagonal → final CTA bottom-right.
 ```html
 <header class="flex items-center justify-between px-6 py-4">…logo / CTA…</header>
-<section class="grid lg:grid-cols-2 gap-8 items-center px-6 py-16">…headline+CTA / hero…</section>
-<section class="grid lg:grid-cols-2 gap-8 items-center px-6 py-16">…proof / benefit+CTA…</section>
+<section class="grid lg:grid-cols-[1.2fr_1fr] gap-8 items-center px-6 py-20">…headline+CTA / hero…</section>
+<section class="grid lg:grid-cols-[1fr_1.2fr] gap-10 items-center px-6 py-16 bg-slate-50">…proof / benefit+CTA…</section>
 ```
 Source: NNG eye-tracking.
 
@@ -333,20 +333,20 @@ Real page-level skeletons as built by best-in-class sites: Linear, Vercel, Strip
 
 ### 17a. Split hero (default, left-aligned, asymmetric)
 ```html
-<section class="px-6 py-24 sm:py-32 lg:py-40">
+<section class="px-6 py-24 sm:py-32">
   <div class="mx-auto max-w-6xl grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:items-center">
     <div>
-      <h1 class="text-3xl font-bold leading-[1.1] tracking-tight text-gray-900 sm:text-4xl lg:text-5xl text-balance">
-        Identify at-risk students 6 weeks earlier
+      <h1 class="text-3xl font-bold leading-[1.1] tracking-tight text-gray-900 sm:text-4xl lg:text-5xl text-balance" data-sample="true">
+        Catch billing anomalies before month-end close
       </h1>
       <p class="mt-5 max-w-[52ch] text-lg leading-relaxed text-gray-600">
-        Product scores attendance, grades, and economic data so homeroom teacher can intervene before dropout.
+        Your product reconciles ledger entries and invoice line items so finance teams resolve discrepancies early.
       </p>
-      <a href="/demo" class="mt-8 inline-flex items-center rounded-md bg-blue-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2">
+      <a href="/demo" class="mt-8 inline-flex items-center rounded-md bg-[#0F766E] px-5 py-2.5 text-sm font-medium text-white transition-colors duration-150 motion-reduce:transition-none hover:bg-[#0D655E] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
         See demo with sample data
       </a>
     </div>
-    <img src="/dashboard.png" alt="Risk-score dashboard" class="rounded-lg border border-gray-200 shadow-sm max-lg:order-first" />
+    <img src="/dashboard.png" alt="Ledger reconciliation dashboard" class="rounded-lg border border-gray-200 shadow-sm max-lg:order-first" />
   </div>
 </section>
 ```
@@ -362,7 +362,7 @@ Mobile: stacks, image first via `order-first`. One dominant CTA + text-link seco
     <p class="mx-auto mt-5 max-w-[50ch] text-lg leading-relaxed text-gray-400">Run scripts, control apps, manage your workflow in one place.</p>
     <a href="/download" class="mt-8 inline-flex rounded-md bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950">Download</a>
   </div>
-  <img src="/app-dark.png" alt="App command palette" class="relative mx-auto mt-16 max-w-4xl rounded-xl border border-white/10 shadow-2xl" />
+  <img src="/app-dark.png" alt="App command palette" class="relative mx-auto mt-16 max-w-4xl rounded-lg border border-white/10 shadow-2xl" />
 </section>
 ```
 
@@ -373,11 +373,11 @@ Mobile: stacks, image first via `order-first`. One dominant CTA + text-link seco
     <div>
       <h1 class="text-3xl font-bold leading-[1.1] tracking-tight text-white sm:text-4xl">Email for developers</h1>
       <p class="mt-5 max-w-[48ch] text-base leading-relaxed text-gray-400">Send transactional emails with 3 lines. No templates, just an API.</p>
-      <a href="/docs" class="mt-8 inline-flex rounded-md bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100">Read the docs</a>
+      <a href="/docs" class="mt-8 inline-flex rounded-md bg-white px-5 py-2.5 text-sm font-medium text-gray-900 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-gray-950">Read the docs</a>
     </div>
     <div class="overflow-x-auto rounded-lg border border-white/10 bg-gray-900 p-5 font-mono text-sm leading-relaxed" role="img" aria-label="Code: send email in 3 lines">
       <pre class="text-gray-300"><code>import { Resend } from 'resend';
-const resend = new Resend('re_123');
+const resend = new Resend(process.env.RESEND_API_KEY);
 await resend.emails.send({ to, subject, html });</code></pre>
     </div>
   </div>
@@ -395,12 +395,12 @@ Anti-monotony reference sequence (each row a different anatomy + width + padding
 2. Trust bar       logo strip OR metrics      py-8    max-w-5xl   border-y
 3. Features        scroll-sticky (pin+scroll) py-24   max-w-6xl   2-col
 4. Stats band      full-bleed rhythm break    py-12   bg-gray-50  border-y
-5. Features        bento grid (varied cells)  py-24   max-w-5xl   4-col
-6. Testimonial     single big quote           py-24   max-w-3xl   bg-gray-50
-7. Integrations    logo grid                  py-24   max-w-5xl   6-col
+5. Features        bento grid (varied cells)  py-20   max-w-5xl   4-col
+6. Testimonial     single big quote           py-16   max-w-3xl   bg-gray-50
+7. Integrations    logo grid                  py-12   max-w-5xl   6-col
 8. Pricing         3-tier cards               py-24   max-w-5xl   3-col
-9. FAQ             accordion                  py-24   max-w-3xl
-10. CTA            full-width dark band       py-16   full-bleed  bg-gray-900
+9. FAQ             accordion                  py-16   max-w-3xl
+10. CTA            full-width dark band       py-20   full-bleed  bg-gray-900
 11. Footer         minimal or structured      py-8    border-t
 ```
 
@@ -409,8 +409,8 @@ Anti-monotony reference sequence (each row a different anatomy + width + padding
 <section class="px-6 py-16 sm:py-24" aria-label="Features">
   <div class="mx-auto max-w-6xl grid gap-16 lg:grid-cols-2">
     <div class="hidden lg:block">
-      <div class="sticky top-24 aspect-[4/3] overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
-        <img id="feature-visual" src="/feature-1.png" alt="Product interface preview" class="h-full w-full object-cover transition-opacity duration-200" />
+      <div class="sticky top-24 aspect-[4/3] overflow-hidden rounded-lg border border-gray-200 bg-gray-100">
+        <img id="feature-visual" src="/feature-1.png" alt="Product interface preview" class="h-full w-full object-cover transition-opacity duration-200 motion-reduce:transition-none" />
       </div>
     </div>
     <div class="space-y-24 lg:space-y-48">
@@ -434,14 +434,14 @@ Mobile: sticky panel hidden; inline image per feature shows.
 <div class="grid h-dvh grid-cols-[16rem_1fr] grid-rows-[3.5rem_1fr] max-md:grid-cols-1">
   <aside class="row-span-full overflow-y-auto border-r bg-gray-50 max-md:hidden">
     <nav aria-label="Main" class="p-4 space-y-1 text-[13px]">
-      <a href="/dashboard" aria-current="page" class="flex items-center gap-2 rounded-md bg-gray-100 px-2.5 py-1.5 font-medium text-gray-900">
-        <svg aria-hidden="true" class="h-4 w-4 text-gray-500"><!-- icon --></svg>Dashboard</a>
-      <a href="/users" class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-gray-600 hover:bg-gray-50">
-        <svg aria-hidden="true" class="h-4 w-4 text-gray-400"><!-- icon --></svg>Users</a>
+      <a href="/dashboard" aria-current="page" class="flex items-center gap-2 rounded-md bg-gray-100 px-2.5 py-1.5 font-medium text-gray-900 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
+        <svg aria-hidden="true" class="h-4 w-4 text-slate-700"><!-- icon --></svg>Dashboard</a>
+      <a href="/users" class="flex items-center gap-2 rounded-md px-2.5 py-1.5 text-slate-700 hover:bg-gray-50 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
+        <svg aria-hidden="true" class="h-4 w-4 text-slate-600"><!-- icon --></svg>Users</a>
     </nav>
   </aside>
   <header class="sticky top-0 z-10 flex items-center gap-4 border-b bg-white px-4 md:px-6">
-    <button type="button" class="md:hidden -ml-2 p-2" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
+    <button type="button" class="cursor-pointer md:hidden -ml-2 rounded-md p-2 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar">
       <svg aria-hidden="true" class="h-5 w-5"><!-- hamburger --></svg>
     </button>
     <h1 class="text-sm font-semibold">Dashboard</h1>
@@ -463,12 +463,12 @@ A real bento MUST have a dominant cell (≥2×2) + mixed sizes + diverse content
 ### Apple 4×3 (dominant top-left)
 ```html
 <div class="grid grid-cols-4 grid-rows-3 gap-4 max-md:grid-cols-2">
-  <article class="col-span-2 row-span-2 rounded-xl bg-gray-900 p-8 text-white"><!-- dominant: product/video --></article>
-  <article class="rounded-xl bg-gray-50 p-6"><!-- stat --></article>
-  <article class="rounded-xl bg-gray-50 p-6"><!-- icon feature --></article>
-  <article class="rounded-xl bg-gray-50 p-6"><!-- icon feature --></article>
-  <article class="rounded-xl bg-gray-50 p-6"><!-- icon feature --></article>
-  <article class="col-span-2 rounded-xl bg-gray-50 p-6"><!-- wide: code/testimonial --></article>
+  <article class="col-span-2 row-span-2 rounded-lg bg-gray-900 p-8 text-white"><!-- dominant: product/video --></article>
+  <article class="rounded-lg bg-gray-50 p-6"><!-- stat --></article>
+  <article class="rounded-lg bg-gray-50 p-6"><!-- icon feature --></article>
+  <article class="rounded-lg bg-gray-50 p-6"><!-- icon feature --></article>
+  <article class="rounded-lg bg-gray-50 p-6"><!-- icon feature --></article>
+  <article class="col-span-2 rounded-lg bg-gray-50 p-6"><!-- wide: code/testimonial --></article>
 </div>
 ```
 
@@ -496,21 +496,19 @@ Vary content per cell — never icon+title+blurb in all six. Use `grid-auto-flow
       <fieldset class="border-b pb-4 mb-4">
         <legend class="mb-3 text-sm font-semibold text-gray-900">Category</legend>
         <label class="flex items-center gap-2 text-sm text-gray-700">
-          <input type="checkbox" class="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-2 focus:ring-blue-500" />
-          Sneakers <span class="ml-auto text-gray-400">(42)</span>
+          <input type="checkbox" class="h-4 w-4 rounded-sm border-gray-300 text-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E]" />
+          Footwear <span class="ml-auto text-slate-600" data-sample="true">(42)</span>
         </label>
       </fieldset>
     </form>
   </aside>
   <main class="p-4 sm:p-6">
     <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
-      <article class="group">
-        <a href="/product/1">
-          <div class="aspect-[3/4] overflow-hidden rounded-lg bg-gray-100">
-            <figure class="aspect-[3/4] rounded-lg bg-gray-100" data-sample="true"><figcaption class="p-4 text-sm text-gray-600">Sample product image — replace before launch</figcaption></figure>
-          </div>
-          <h3 class="mt-3 text-sm font-medium text-gray-900">Product Name</h3>
-          <p class="text-sm font-semibold tabular-nums text-gray-900">$299</p>
+      <article class="group" data-sample="true">
+        <a href="/product/1" class="block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
+          <figure class="aspect-[3/4] overflow-hidden rounded-lg bg-gray-100" data-sample="true"><figcaption class="p-4 text-sm text-gray-600">Sample product image — replace before launch</figcaption></figure>
+          <h3 class="mt-3 text-sm font-medium text-gray-900">Your product</h3>
+          <p class="text-sm font-semibold tabular-nums text-gray-900" data-sample="true">$299</p>
         </a>
       </article>
     </div>
@@ -528,17 +526,17 @@ Mobile: sidebar → filter bottom-sheet/drawer. Avoid `hover:scale-105` on grids
       <figure class="aspect-square rounded-lg bg-gray-100" data-sample="true"><figcaption class="p-4 text-sm text-gray-600">Sample side image — replace before launch</figcaption></figure>
     </section>
     <aside class="lg:sticky lg:top-20 space-y-6">
-      <div><h1 class="text-2xl font-bold text-gray-900">Air Max 90</h1><p class="mt-3 text-xl font-semibold tabular-nums">$1,649</p></div>
+      <div data-sample="true"><h1 class="text-2xl font-bold text-gray-900">Your product (Sample item)</h1><p class="mt-3 text-xl font-semibold tabular-nums">$199</p></div>
       <fieldset>
         <legend class="mb-2 text-sm font-medium text-gray-900">Size</legend>
         <div class="grid grid-cols-4 gap-2">
           <label class="cursor-pointer">
             <input type="radio" name="size" value="8" class="peer sr-only" />
-            <span class="flex items-center justify-center rounded-md border border-gray-300 py-2 text-sm transition-colors peer-checked:border-gray-900 peer-checked:bg-gray-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2">8</span>
+            <span class="flex items-center justify-center rounded-md border border-gray-300 py-2 text-sm transition-colors duration-150 motion-reduce:transition-none peer-checked:border-gray-900 peer-checked:bg-gray-900 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#0F766E] peer-focus-visible:ring-offset-2">8</span>
           </label>
         </div>
       </fieldset>
-      <button type="button" class="w-full rounded-md bg-gray-900 px-6 py-4 text-base font-medium text-white hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Add to Bag</button>
+      <button type="button" class="w-full cursor-pointer rounded-md bg-gray-900 px-6 py-4 text-base font-medium text-white hover:bg-gray-800 focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2">Add to Bag</button>
     </aside>
   </div>
 </main>
@@ -571,7 +569,7 @@ Size/color selectors = real `<input type="radio">` with `peer-checked:`, never d
 ```html
 <article class="grid grid-cols-[1fr_min(65ch,100%)_1fr] px-4">
   <div class="col-start-2 space-y-6"><h1 class="text-3xl font-bold tracking-tight">Title</h1><p class="leading-relaxed text-gray-700">Body at measure…</p></div>
-  <figure class="col-span-full my-12"><img src="/wide.jpg" alt="" class="w-full rounded-xl" /><figcaption class="mx-auto mt-2 max-w-prose px-4 text-sm text-gray-500">Caption</figcaption></figure>
+  <figure class="col-span-full my-12"><img src="/wide.jpg" alt="" class="w-full rounded-lg" /><figcaption class="mx-auto mt-2 max-w-prose px-4 text-sm text-gray-600">Caption</figcaption></figure>
   <div class="col-start-2 space-y-6"><p class="leading-relaxed text-gray-700">Continues…</p></div>
 </article>
 ```
@@ -597,10 +595,10 @@ For full named-line system (content/popout/feature/full) see §5 in core layouts
 ### Onboarding wizard step (intent-based)
 ```html
 <fieldset class="space-y-3">
-  <legend class="sr-only">Pilih peran</legend>
-  <label class="flex cursor-pointer items-center gap-4 rounded-lg border border-gray-200 p-4 transition-colors hover:border-blue-300 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
-    <input type="radio" name="role" value="member" class="h-4 w-4 border-gray-300 text-blue-600" />
-    <div><p class="text-sm font-medium text-gray-900">Team lead</p><p class="text-xs text-gray-500">Monitor activity and review recommendations</p></div>
+  <legend class="sr-only">Choose a role</legend>
+  <label class="flex cursor-pointer items-center gap-4 rounded-lg border border-gray-200 p-4 transition-colors duration-150 motion-reduce:transition-none hover:border-[#0F766E] has-[:checked]:border-[#0F766E] has-[:checked]:bg-slate-50">
+    <input type="radio" name="role" value="member" class="h-4 w-4 border-gray-300 text-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E]" />
+    <div><p class="text-sm font-medium text-gray-900">Team lead</p><p class="text-xs text-slate-700">Monitor activity and review recommendations</p></div>
   </label>
 </fieldset>
 ```
@@ -615,8 +613,8 @@ For full named-line system (content/popout/feature/full) see §5 in core layouts
   <main class="min-h-0 flex-1 overflow-y-auto"><!-- active tab --></main>
   <nav aria-label="Main" class="shrink-0 border-t bg-white pb-[env(safe-area-inset-bottom)]">
     <ul role="list" class="flex items-center justify-around px-2 py-2">
-      <li><a href="/home" aria-current="page" class="flex flex-col items-center gap-0.5 text-xs font-medium text-blue-700"><svg aria-hidden="true" class="h-6 w-6"><!-- icon --></svg>Home</a></li>
-      <li><a href="/search" class="flex flex-col items-center gap-0.5 text-xs text-gray-500"><svg aria-hidden="true" class="h-6 w-6"><!-- icon --></svg>Search</a></li>
+      <li><a href="/home" aria-current="page" class="flex flex-col items-center gap-0.5 rounded-md px-2 py-1 text-xs font-medium text-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"><svg aria-hidden="true" class="h-6 w-6"><!-- icon --></svg>Home</a></li>
+      <li><a href="/search" class="flex flex-col items-center gap-0.5 rounded-md px-2 py-1 text-xs text-slate-600 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"><svg aria-hidden="true" class="h-6 w-6"><!-- icon --></svg>Search</a></li>
     </ul>
   </nav>
 </div>
@@ -660,7 +658,7 @@ Browser-support table (June 2026): ✅ ship = all evergreen · ⚠️ progressiv
   <article class="grid grid-rows-subgrid row-span-3 gap-[inherit] rounded-lg border p-6">
     <h3 class="text-base font-semibold">Title</h3>
     <p class="text-sm text-gray-600">Variable-length body still aligns across the row.</p>
-    <a href="#" class="self-end text-sm font-medium text-blue-700">Learn more →</a>
+    <a href="/docs/grid" class="self-end rounded-md text-sm font-medium text-[#0F766E] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">Inspect grid layout →</a>
   </article>
 </div>
 ```
@@ -681,18 +679,20 @@ Browser-support table (June 2026): ✅ ship = all evergreen · ⚠️ progressiv
 .tooltip { position: absolute; position-anchor: --t; position-area: top; margin-bottom: 8px; position-try-fallbacks: flip-block; }
 ```
 
-### `@starting-style` — modal entrance
+### `@starting-style` — modal entrance (gated)
 ```css
-dialog[open] { opacity:1; scale:1; transition: opacity 200ms, scale 200ms, display 200ms allow-discrete; }
-@starting-style { dialog[open] { opacity:0; scale:.95; } }
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] { opacity:1; scale:1; transition: opacity 200ms, scale 200ms, display 200ms allow-discrete; }
+  @starting-style { dialog[open] { opacity:0; scale:.95; } }
+}
 ```
 
 ### Sticky stacking cards (Linear/Stripe feature scroll)
 ```html
 <div class="relative">
-  <section class="sticky top-0 flex min-h-dvh items-center rounded-xl bg-white p-8 shadow-sm" style="z-index:1">…1…</section>
-  <section class="sticky top-0 flex min-h-dvh items-center rounded-xl bg-gray-50 p-8 shadow-md" style="z-index:2">…2…</section>
-  <section class="sticky top-0 flex min-h-dvh items-center rounded-xl bg-gray-100 p-8 shadow-lg" style="z-index:3">…3…</section>
+  <section class="sticky top-0 flex min-h-dvh items-center rounded-none bg-white p-8 shadow-sm" style="z-index:1">…1…</section>
+  <section class="sticky top-0 flex min-h-dvh items-center rounded-none bg-gray-50 p-8 shadow-md" style="z-index:2">…2…</section>
+  <section class="sticky top-0 flex min-h-dvh items-center rounded-none bg-gray-100 p-8 shadow-lg" style="z-index:3">…3…</section>
 </div>
 ```
 

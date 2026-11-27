@@ -6,12 +6,7 @@ Synthesized from web research (2025–2026): Recharts 3.x docs, Tremor, shadcn/u
 Apache ECharts, Observable, IBM Carbon Data-Viz, ColorBrewer, Okabe-Ito, Vercel/Linear/Stripe
 dashboards, Cole Nussbaumer (SWD), Tufte, NNG, animations.dev / Emil Kowalski.
 
-> Quality bar: derive one hue from the product; never use purple/indigo unless it is a supplied brand asset, and never impose a fixed client palette. Keep labels accessible, data real, motion reduced-aware, chrome legible.
-
-> Quality bar: one product-derived hue (never purple/indigo unless a supplied brand asset) · subtle dashed horizontal grid · gradient
-> area fills · hover-only dots · custom tooltip card · `tabular-nums` · `prefers-reduced-motion`
-> gated · `role="img"`+`aria-label` · real data only. If a chart could be swapped into any
-> generic dashboard and nobody notices, it's slop.
+> Quality bar: derive one hue from the product (never purple/indigo unless a supplied brand asset, and never impose a fixed client palette) · subtle dashed horizontal grid · intentional single-hero gradient fill · hover-only dots · custom tooltip card · `tabular-nums` · `prefers-reduced-motion` gated · `role="img"` + `aria-label` · real data only. If a chart could be swapped into any generic dashboard and nobody notices, it's slop.
 
 ---
 
@@ -59,23 +54,23 @@ dashboards, Cole Nussbaumer (SWD), Tufte, NNG, animations.dev / Emil Kowalski.
 ```ts
 const CHART = {
   brand:   "var(--product-hue-700)",  // derive from product identity
-  brandDk: "#004D40",
-  merah:   "#ef4444",  // risk high (semantic only)
-  kuning:  "#f59e0b",  // risk medium
-  hijau:   "#10b981",  // risk low / success
+  brandDk: "var(--product-hue-900)",
+  danger:  "#dc2626",  // risk high (semantic only)
+  warning: "#b45309",  // risk medium (≥4.5:1 on white)
+  success: "#047857",  // risk low / success (≥4.5:1 on white)
   grid:    "#eef2f6",  // slate-100/200 — dashed gridlines
-  axis:    "#94a3b8",  // slate-400 — tick text
-  label:   "#475569",  // slate-600 — category labels
+  axis:    "#475569",  // slate-600 — tick text (7.2:1 on white)
+  label:   "#334155",  // slate-700 — category labels
 } as const;
 ```
 
 ### 1b. Single-hue SEQUENTIAL ramp (heatmaps, intensity, multi-series same metric)
 Derive hue from the product; vary lightness only. Use 4–5 steps, never rainbow. For multi-series, use one hue at descending lightness.
 
-### 1c. CATEGORICAL palette (max ~5–7, colorblind-safe, brand-anchored)
+### 1c. CATEGORICAL palette (≤4 per chart, colorblind-safe, brand-anchored)
 Modified Okabe-Ito, product-derived hue first, **no purple/indigo unless a supplied brand asset**:
 ```ts
-const CATEGORICAL = ["var(--product-hue-700)","#0072B2","#D55E00","#009E73","#CC79A7","#E69F00","#6B7280"];
+const CATEGORICAL = ["var(--product-hue-700)", "#0072B2", "#D55E00", "#E69F00", "#475569"];
 ```
 
 ### 1d. Emphasis hierarchy for multi-series (Linear/Stripe pattern)
@@ -103,7 +98,7 @@ Extract once, reuse everywhere. This is what separates Tremor/Linear from a defa
 
 ```tsx
 // theme.tsx
-export const axisProps = { tick:{fill:"#94a3b8",fontSize:11}, axisLine:false as const, tickLine:false as const };
+export const axisProps = { tick:{fill:"#475569",fontSize:11}, axisLine:false as const, tickLine:false as const };
 export const yAxisProps = { ...axisProps, width:30, allowDecimals:false as const };
 export const gridProps  = { stroke:"#eef2f6", strokeDasharray:"4 4", vertical:false as const };
 export const ANIM_MS = 200;
@@ -114,8 +109,8 @@ export const ANIM_MS = 200;
 function ChartTooltip({ active, payload, label, unit="" }) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-[0_4px_16px_rgb(15_23_42_/0.08)]">
-      {label != null && <p className="mb-1 text-xs font-medium text-slate-500">{label}</p>}
+    <div className="rounded-md border border-slate-200 bg-white px-3 py-2 shadow-[0_4px_16px_rgb(15_23_42_/0.08)]">
+      {label != null && <p className="mb-1 text-xs font-medium text-slate-600">{label}</p>}
       <ul className="space-y-0.5">
         {payload.map((p,i)=>(
           <li key={i} className="flex items-center gap-2 text-sm">
@@ -147,7 +142,7 @@ For interactive toggle, render a custom legend of `<button>`s with `aria-pressed
 `hidden` Set and pass `hide={hidden.has(key)}` to each series.
 
 ### 2d. Minimal axes
-No axis line, no tick line, sparse ticks (5–7), gray-400 text, `tabular-nums`, unit suffix,
+No axis line, no tick line, sparse ticks (5–7), `slate-600` text (≥4.5:1 on light), `tabular-nums`, unit suffix,
 abbreviated month labels (`"Jan"`), `minTickGap`/`interval="preserveStartEnd"` to thin ticks.
 Bar charts start Y at 0. Never rotate labels on desktop (truncate/abbreviate instead).
 
@@ -163,7 +158,7 @@ Beauty = rounded caps + breathing room + value labels + ONE focal color.
 
 ```tsx
 <BarChart data={data} layout="vertical" barCategoryGap="28%" margin={{top:4,right:36,bottom:4,left:8}}>
-  <CartesianGrid {...gridProps} horizontal={false} />
+  <CartesianGrid {...gridProps} vertical={true} horizontal={false} />
   <XAxis type="number" hide domain={[0,"dataMax"]} />        {/* ← see PITFALL */}
   <YAxis type="category" dataKey="label" tick={{fill:CHART.label,fontSize:12}} axisLine={false} tickLine={false} width={140} />
   <Tooltip content={<ChartTooltip />} cursor={{fill:"rgba(15,23,42,0.05)"}} />
@@ -221,12 +216,12 @@ Beauty = smooth monotone curve + gradient fill + hidden dots (hover ring) + dash
 | Technique | Value / when |
 |---|---|
 | Curve | `type="monotone"` for bounded data (%, counts) — never overshoots. `natural` = aesthetic only |
-| Gradient fill | top stop 0.20–0.35, bottom 0.01–0.03, vertical |
+| Gradient fill | top stop 0.20–0.35, bottom 0.01–0.03, vertical (reserve for 1 hero chart per page) |
 | Dots | `dot={false}` + `activeDot={{r:5,stroke:"#fff",strokeWidth:2}}` (white ring "lift") |
 | Multi-line | smooth, hover dots, **no purple unless a supplied brand asset in palette**, circle legend |
-| Stacked area | per-series gradient fills (`sa-${gid}-${key}`), `stackId="stack"` |
+| Stacked area | flat opacity fills (`fillOpacity={0.25}`), `stackId="stack"` (avoid per-series gradient spam) |
 | Gaps | `connectNulls` true for attendance/trend; false when data genuinely missing |
-| Thresholds | `<ReferenceLine y={85} stroke="#f59e0b" strokeDasharray="6 4" label="Target 85%" />` |
+| Thresholds | `<ReferenceLine y={85} stroke="#b45309" strokeDasharray="6 4" label="Target 85%" />` |
 | Danger zone | `<ReferenceArea y1={0} y2={40} fill="#ef4444" fillOpacity={0.06} stroke="none" />` |
 | Dual-axis | **AVOID** — use two stacked charts sharing X, or indexed values, or scatter |
 
@@ -253,33 +248,34 @@ Use ONLY for ≤5 part-of-whole segments. >5 → horizontal bar. Time-series →
 | Rounded segments | `cornerRadius={6}` + `paddingAngle={3}` (min, to avoid overlap artifacts) |
 | Thick ring | `innerRadius` 60–66% of outer; center reserved for total |
 | Start at top | `startAngle={90} endAngle={-270}` (12 o'clock) |
-| Active expand | `activeShape` → `outerRadius+8`; dim inactives to `opacity 0.3` |
+| Active expand | `shape` / custom active sector state → `outerRadius+8`; dim inactives to `opacity 0.3` (Recharts v3 removed `activeIndex`) |
 | Tooltip | show absolute + `%` of total |
 | Radial gauge (1 KPI %) | `RadialBarChart` `startAngle={90} endAngle={-270}` + `PolarAngleAxis domain={[0,100]} tick={false}` + `background={{fill:"#e5e7eb"}}` + `cornerRadius={6}` + center text |
 | Semi-donut gauge | `startAngle={180} endAngle={0}`, color by threshold |
-| Multi-ring | ≤4 rings, teal sequential, legend below with values |
+| Multi-ring | ≤4 rings, single-hue sequential, legend below with values |
 | Legend | custom dots below (≤200px) or right (>200px); none for single-metric gauge |
 
 ---
 
 ## 6. KPI / STAT CARDS + SPARKLINES (the dashboard's first impression)
 
-4 layers: **label** (`text-sm text-slate-500`) · **value** (`text-2xl font-semibold tabular-nums`) ·
+4 layers: **label** (`text-sm text-slate-600`) · **value** (`text-2xl font-semibold tabular-nums`) ·
 **delta badge** (arrow + colored pill + period) · **sparkline** (mini area, no axes).
 
 ```tsx
-<article className="rounded-lg border border-slate-200 bg-white p-5"
-  role="img" aria-label="At-risk accounts: 24, +12% vs last month">
+<article className="rounded-lg border border-slate-200 bg-white p-5" data-sample="true">
   <div className="flex items-start justify-between">
     <div>
-      <p className="text-sm font-medium text-slate-500">At-risk accounts</p>
+      <p className="text-sm font-medium text-slate-600">At-risk accounts</p>
       <p className="mt-2 text-2xl font-semibold tabular-nums text-slate-900">24</p>
       <p className="mt-2 flex items-center gap-1 text-xs">
-        <span className="inline-flex items-center rounded bg-red-50 px-1.5 py-0.5 font-medium tabular-nums text-red-700">+12%</span>
-        <span className="text-slate-400">vs last month</span>
+        <span className="inline-flex items-center gap-0.5 rounded-sm bg-red-50 px-1.5 py-0.5 font-medium tabular-nums text-red-700">
+          <span aria-hidden="true">↑</span>+12%
+        </span>
+        <span className="text-slate-600">vs last month</span>
       </p>
     </div>
-    <div className="h-12 w-24 flex-none" aria-hidden="true">{/* Sparkline */}</div>
+    <div className="h-12 w-24 flex-none" role="img" aria-label="At-risk accounts trend: up 12% vs last month">{/* Sparkline */}</div>
   </div>
 </article>
 ```
@@ -288,18 +284,14 @@ Use ONLY for ≤5 part-of-whole segments. >5 → horizontal bar. Time-series →
 ```tsx
 <ResponsiveContainer width="100%" height={48}>
   <AreaChart data={data} margin={{top:4,right:0,bottom:4,left:0}}>
-    <defs><linearGradient id="sp" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stopColor={color} stopOpacity={0.15} /><stop offset="100%" stopColor={color} stopOpacity={0.01} />
-    </linearGradient></defs>
-    <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.5} fill="url(#sp)" dot={false} isAnimationActive={false} />
+    <Area type="monotone" dataKey="v" stroke={color} strokeWidth={1.5} fill={color} fillOpacity={0.12} dot={false} isAnimationActive={false} />
   </AreaChart>
 </ResponsiveContainer>
 ```
-Rules: height 32–48px · `dot={false}` · no XAxis/YAxis/Grid/Tooltip · sparkline `aria-hidden`
-(card carries the label) · sparkline color follows delta (teal neutral, red negative).
+Rules: height 32–48px · `dot={false}` · no XAxis/YAxis/Grid/Tooltip · sparkline carries `role="img"` + `aria-label` (or `aria-hidden="true"` when card text covers the trend); if you add `<defs>` gradients on repeated cards, generate IDs with `useId()` instead of a static ID · sparkline color follows delta (product accent neutral, red negative).
 Delta beats absolute — always show both. Round aggressively (12.4K not 12,398).
-KPI grid: 4 per row max (`sm:grid-cols-2 xl:grid-cols-4`); one hero may `sm:col-span-2`.
-Progress vs target: `role="progressbar"` + colored fill (teal on-track, amber behind).
+KPI grid: 4 per row max (`sm:grid-cols-2 xl:grid-cols-4`); make one hero `sm:col-span-2` to break 4-card monotony.
+Progress vs target: `role="progressbar"` + colored fill + text status label (product accent on-track, amber behind).
 
 ---
 
@@ -307,15 +299,15 @@ Progress vs target: `role="progressbar"` + colored fill (teal on-track, amber be
 
 | Chart | When | Library | Beauty notes | Data? |
 |---|---|---|---|---|
-| **Calendar heatmap** | year-long daily activity | `react-activity-calendar` | block radius 2, gap 3px, teal 5-step theme | ✅ |
-| **Heatmap matrix** | day×week absence, subject×student | `@nivo/heatmap` or custom SVG | rect cells radius 2, single-hue sequential, empty=`#f8fafc` | ✅ |
-| **Treemap** | risk distribution across categories | Recharts `Treemap` (`content` prop) | `rx={4}`, white 2px stroke, labels only if cell big | ✅ |
-| **Funnel** | dropout/intervention pipeline | Recharts `FunnelChart` | semantic red→amber→teal→emerald, conversion-% labels | ✅ |
-| **Radar** | entity profile vs group average | Recharts `RadarChart` | polygon grid `"3 3"`, fill 0.15, ≤2 overlays, dashed reference | ✅ |
-| **Scatter/bubble** | risk score vs attendance, outliers | Recharts `ScatterChart` | `ReferenceArea` danger quadrant, dashed threshold lines, ZAxis bubble | ✅ |
-| **Bullet** | KPI vs target (metric/target) | `@nivo/bullet` | pastel ranges + teal measure + dark marker; beats gauges for multi-KPI | ✅ |
-| **Waffle** | "24 of 200 flagged" part-of-whole | `@nivo/waffle` | 10×10, cell radius 2, empty `#f1f5f9`, 3 risk colors | ✅ |
-| **Geo / choropleth** | risk by kecamatan/coordinates | — | — | ⚠️ **NEEDS-DATA** (no lat/lng) |
+| **Calendar heatmap** | year-long daily activity | `react-activity-calendar` | block radius 2, gap 3px, single-hue 5-step theme | Ready |
+| **Heatmap matrix** | day×week absence, category×cohort | `@nivo/heatmap` or custom SVG | rect cells radius 2, single-hue sequential, empty=`#f8fafc` | Ready |
+| **Treemap** | risk distribution across categories | Recharts `Treemap` (`content` prop) | `rx={4}`, white 2px stroke, labels only if cell big | Ready |
+| **Funnel** | conversion/intervention pipeline | Recharts `FunnelChart` | semantic red→amber→brand→emerald, conversion-% labels | Ready |
+| **Radar** | entity profile vs group average | Recharts `RadarChart` | polygon grid `"3 3"`, fill 0.15, ≤2 overlays, dashed reference | Ready |
+| **Scatter/bubble** | score vs volume, outliers | Recharts `ScatterChart` | `ReferenceArea` danger quadrant, dashed threshold lines, ZAxis bubble | Ready |
+| **Bullet** | KPI vs target (metric/target) | `@nivo/bullet` | pastel ranges + product-accent measure + dark marker; beats gauges for multi-KPI | Ready |
+| **Waffle** | "24 of 200 flagged" part-of-whole | `@nivo/waffle` | 10×10, cell radius 2, empty `#f1f5f9`, 3 semantic colors | Ready |
+| **Geo / choropleth** | regional distribution by coordinates | — | — | Needs lat/lng |
 
 ---
 
@@ -336,8 +328,8 @@ Progress vs target: `role="progressbar"` + colored fill (teal on-track, amber be
 ## 9. DARK MODE & RESPONSIVE
 
 - **Tokens via CSS vars** (`--chart-1`… + `.dark` overrides). shadcn `ChartConfig` maps keys→`var(--color-key)`.
-- Dark bg: **never pure black** — `#0f1419`/`zinc-900`. Brand teal **lightened** for dark
-  (`#14b8a6`/`teal-500`). Risk colors → `-400` variants (avoid neon glare). Grid `rgba(255,255,255,0.06)`.
+- Dark bg: **never pure black** — `#0f1419`/`zinc-900`. Brand hue **lightened** for dark
+  mode (`-400`/`-300` step meeting ≥4.5:1 on `#0f1419`). Risk colors → `-400` variants (avoid neon glare). Grid `rgba(255,255,255,0.06)`.
   Carbon principle: in dark, lightest color = highest value (invert the ramp).
 - Responsive: `<ResponsiveContainer>` (or Recharts 3.3 `responsive` prop) inside a parent with
   height (`min-h-[200px]`/`aspect-[16/9]`). Aspect: line/area 16/9→4/3 mobile, donut 1/1, sparkline 3/1.
@@ -349,19 +341,21 @@ Progress vs target: `role="progressbar"` + colored fill (teal on-track, amber be
 ## 10. ACCESSIBILITY (mandatory on every chart)
 
 ```tsx
-<div role="img" aria-label="Tren risiko tinggi per bulan: 45 → 26 (Jul 2025–Jun 2026)">
-  <ResponsiveContainer width="100%" height={264}>
-    <LineChart data={data} accessibilityLayer> … </LineChart>
-  </ResponsiveContainer>
-  {/* optional sr-only data table for screen readers */}
+<figure>
+  <div role="img" aria-label="High-risk trend per month (sample): 45 to 26">
+    <ResponsiveContainer width="100%" height={264}>
+      <LineChart data={data} accessibilityLayer> … </LineChart>
+    </ResponsiveContainer>
+  </div>
+  {/* Accessible sr-only data table as sibling outside role="img" so screen readers can navigate rows */}
   <table className="sr-only"><caption>…</caption>…</table>
-</div>
+</figure>
 ```
 - `role="img"` + `aria-label` with the **key insight** (not just "a chart").
 - `accessibilityLayer` on the chart (Recharts 3.x keyboard nav).
 - Color never the only signal (pair with label / dash pattern / position).
 - `tabular-nums` on every numeric label/tooltip/axis.
-- Recharts tooltips are visual-only → provide sr-only `<table>` or "Tampilkan tabel" toggle for dense charts.
+- Recharts tooltips are visual-only → provide sibling sr-only `<table>` or a "Show data table" toggle for dense charts.
 
 ---
 

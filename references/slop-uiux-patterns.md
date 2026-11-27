@@ -54,6 +54,7 @@ WHY, it's slop.
 | H6 | Greyed fake "Trusted by 5,000+ teams" logo strip | Logos often hallucinated/unlicensed; domain registered 3 weeks ago | Only verified customer logos w/ permission; else omit; use named case studies | HIGH |
 | H7 | `h-screen` hero with only text + button | PowerPoint-slide emptiness; pushes content below fold | `py-24 sm:py-32 lg:py-40`; full-height only with rich visual filling ≥60% | LOW |
 | H8 | (JUDGEMENT — recorded, not counted) Standard skeleton hero→features→pricing→FAQ→CTA→footer | "Default WordPress theme" structure; most-probable page order | Introduce ≥1 unconventional section; break the template rhythm | MEDIUM |
+| H9 | Fake macOS-chrome hero mockups (traffic-light dots framing fake terminal, fake LLM "Thinking…" chat, or non-interactive mini-charts) | Instant v0/Lovable/Bolt giveaway; decorative sci-fi theatre without real product evidence | Real product screenshot or interactive live widget with real/labelled sample data | HIGH |
 
 ---
 
@@ -71,6 +72,7 @@ WHY, it's slop.
 | C8 | "Just slate-900 + indigo accent" default dark mode | Every Tailwind dark-mode tutorial; zero brand intent | Warmer dark surface (`zinc-900`); brand-matched accent; 2–3 surface elevations | HIGH |
 | C9 | Oversaturated "vibrant" palette (every accent at -500) | AI stacks every high-performing color at once; busy & artificial | 60-30-10; desaturate to -700/-800 text, -50/-100 bg; max 2 saturated/viewport | MEDIUM |
 | C10 | Three or more unrelated accent hues with no neutral ramp (identity is interchangeable) | "Nobody made a decision here"; meta-tell enabling all other color slop | Define 1 primary + ramp, 1–2 accents, 8–10 greys, semantic colors; tokens in config | HIGH |
+| C11 | Dark-mode Aceternity/MagicUI starter-pack chrome (radial-masked dot/grid bg + conic border beams + mouse-following spotlight + particle canvas) | Instant 2025–2026 AI dark-SaaS clone; GPU paint drain; zero brand distinction | Flat `#0F1419`/`zinc-900` surface elevations + crisp 1px borders; static focal product visual | HIGH |
 
 ---
 
@@ -88,10 +90,11 @@ WHY, it's slop.
 | T8 | Full-width body text (80–120 chars/line) | AI ignores measure; tracking fails >75 chars | `max-w-prose` (65ch) on every text block | HIGH |
 | T9 | `tracking-widest uppercase text-xs` eyebrow above every section | When every section has one, none stand out; auto-applied everywhere | 1–2 per page; `tracking-wide` max; `text-muted-foreground` | MEDIUM |
 | T10 | Emoji as heading/section icons (`🚀 Features`) | Renders per-OS; zero semantics; demo-quality | SVG icons (Lucide/Heroicons/Phosphor), `currentColor`, fixed viewBox | HIGH |
-| T11 | Playfair Display + Inter "tasteslop" pairing | WIRED-coined; most-suggested serif; "premium mediocre" new default | Non-Playfair serif (Fraunces/Instrument Serif/Newsreader); shared x-height | HIGH |
+| T11 | Playfair Display + Inter "tasteslop" pairing | WIRED-coined; most-suggested serif; "premium mediocre" new default | `Fraunces` or `Newsreader` paired with neutral body (`../SKILL.md` display table) | HIGH |
 | T12 | Positive `tracking-wide` on body copy | "Wide body tracking" slop-detect tell; loses word-shape | `tracking-normal`/`tight` on body; wide only on <14px caps labels | MEDIUM |
-| T13 | Monospace for non-code "tech vibes" | Decoration; reduces prose readability | Mono ONLY for `<code>/<pre>/<kbd>` | MEDIUM |
+| T13 | Monospace for non-code "tech vibes" | Decoration; reduces prose readability | Mono ONLY for `<code>/<pre>/<kbd>` (and `tabular-nums` in numeric tables/metrics) | MEDIUM |
 | T14 | Inconsistent type across components (nav Inter, hero Poppins…) | Token drift; "isolated statistical events" | Define typography once in config; max 2 families site-wide | HIGH |
+| T15 | 2025–2026 "Warm Editorial" tasteslop v2 (`#FAF9F6` cream + `Instrument Serif` single *italicized* word in H1 + Inter/Geist + 1px hairlines + black pill CTA) | Replaced purple-dark-SaaS as the #1 Claude/v0 default aesthetic; indistinguishable across launches | Match display face + palette to product domain (`../SKILL.md`); skip italic-word formula and pill CTAs | HIGH |
 
 > **Type slop fingerprint (slop-detect):** Geist/Inter default + crushed display tracking + wide body tracking + flat hierarchy = "Heavy" on type axis alone.
 
@@ -111,8 +114,9 @@ WHY, it's slop.
 | K8 | Identical pricing cards + middle "Most Popular" `ring-2` | Most-templated SaaS section; lists 15 or more features (people compare 3–5) | Up to five features; differentiate by bg fill not ring; full table below | MEDIUM |
 | K9 | Testimonial cards w/ fake avatars ("Sarah M., CEO", 5/5 stars) | AI invents personas; FTC fines $51k per undisclosed fake | Real quotes + company logos > faces; omit unknown proof and record `NO-PROOF: user supplied none`; labeled sample data only | HIGH |
 | K10 | Over-nested card-in-card (padding bloat) | AI wraps everything; flattens hierarchy | Max 1 nesting level; use `space-y` + dividers, not nested containers | MEDIUM |
-| K11 | Dramatic hover lift (`-translate-y-2 shadow-xl duration-200`) | "Impressive" in isolation; sluggish; shifts row | ≤2px translate, shadow-only, `../SKILL.md` motion table, no bounce easing | MEDIUM |
+| K11 | Dramatic hover lift (`-translate-y-2 shadow-xl duration-200`) | "Impressive" in isolation; sluggish; shifts row | Hover feedback by colour, border, or shadow only (`../SKILL.md` motion table, no bounce easing) | MEDIUM |
 | K12 | Meaningless "Live"/"New" pulsing pills | "Decoration cosplaying as information" | Badges only for real status; kill `animate-pulse` on static data | MEDIUM |
+| K13 | Bento grid overload & filler cards ("99.9% Uptime" / dotted world-map / `Sparkles` "Ask AI" boxes forced to complete a rectangle) | AI forces every section into lunchbox cards and invents decorative mini-widgets to pad grid rows | Only use bento when content has a true 2×2 dominant cell; drop filler metrics (`NO-PROOF` if unverified) | HIGH |
 
 ---
 
@@ -120,7 +124,7 @@ WHY, it's slop.
 
 | # | Tell | Why-slop | Fix | Severity |
 |---|------|----------|-----|----------|
-| L1 | Uniform `py-20` on every section | Metronomic rhythm; no semantic weight | Vary: hero `py-40` → features `py-16` → CTA `pt-12 pb-16`; no two adjacent equal | HIGH |
+| L1 | Uniform `py-20` on every section | Metronomic rhythm; no semantic weight | Vary: hero `py-32` → features `py-16` → CTA `py-12` (`../SKILL.md`); no two adjacent equal | HIGH |
 | L2 | Everything in `max-w-7xl mx-auto` | Single centered column; "average of all design ever fed in" | Follow the text-measure defaults in `../SKILL.md`; add ≥1 full-bleed/page | HIGH |
 | L3 | Symmetric `grid-cols-3` for every section | Most over-represented layout in training data | Mix cols (2/4/asymmetric spans); one hero cell `md:col-span-2`; never repeat consecutively | HIGH |
 | L4 | Endless alternating image-left/text-right | Z-pattern to absurd repetition; stale after 2 | Max 2 alternations → break w/ full-width / grid / stats bar; vary split ratios | HIGH |
@@ -132,6 +136,7 @@ WHY, it's slop.
 | L10 | Mechanical Z/F-pattern, never broken | Predictable = forgettable | Pattern-interrupt every 2–3 sections (full-bleed, offset, color break) | MEDIUM |
 | L11 | Perfect bilateral symmetry, zero tension | "Static and boring" (Smashing); centered templates are "safe" | ≥2 asymmetric moments/page; left-align headings; unequal column widths | MEDIUM |
 | L12 | One `gap-6` token for nav, cards, forms, sections | Breaks Gestalt proximity signaling | Contextual: 4–8px inline, 12–16px forms, 16–24px cards, 48–64px sections | MEDIUM |
+| L13 | Template cargo-cult sections (generic 5-Q shadcn `Accordion` FAQ `"Is my data secure?"`, `Monthly / Yearly (Save 20%)` pricing toggle on free/non-SaaS tools) | Sections exist only because SaaS training templates had them, not because the product needs them | Omit sections without real product answers; keep only sections that serve user decisions | MEDIUM |
 
 > **Meta:** internal spacing ≤ external spacing (proximity = grouping). 8px base scale: 4/8/12/16/24/32/48/64/96.
 
@@ -165,7 +170,7 @@ WHY, it's slop.
 | M1 | Hype verbs: Supercharge/Unlock/Revolutionize/Elevate/Empower/Unleash | Training saturated w/ SaaS marketing; generic | Concrete action verb; use only user-supplied verified metrics | HIGH |
 | M2 | "Seamless/Effortless/Frictionless" | Vague intensifiers, no mechanism | State the mechanism ("one API call") | HIGH |
 | M3 | "in seconds/instantly/blazing fast" | Unmeasured time claims = filler | Use a user-supplied verified benchmark, or omit and record `NO-PROOF: user supplied none` | HIGH |
-| M4 | "Robust/Scalable/Powerful/Cutting-edge/World-class" | Hollow superlatives; 90%+ of AI copy | Quantify ("10K concurrent connections") | HIGH |
+| M4 | "Robust/Scalable/Powerful/Cutting-edge/World-class" | Hollow superlatives; 90%+ of AI copy | Replace with concrete user-supplied capability/figure; otherwise omit unverified claims (`NO-PROOF: user supplied none`) | HIGH |
 | M5 | "for modern teams" | 97% AI match (shitfa.st); could be any product | Name who & what specifically | HIGH |
 | M6 | "X plays a crucial role in shaping Y" / "rather than" / "ensuring that" | Strongest corpus-proven AI trigrams (WriteHuman) | Direct causation; active verbs; cut hedges | HIGH |
 | M7 | "In today's ever-evolving landscape…" openers | Template scaffolding | Start with the specific thing; no throat-clearing | HIGH |
@@ -183,6 +188,7 @@ WHY, it's slop.
 | M19 | "In short…/Ultimately…/At the end of the day…" closers | LLM termination convention | End w/ action item or link, or just stop | MEDIUM |
 | M20 | Artificially cheerful / sanitized tone | RLHF positivity bias; 35% of new sites (Imperial/Stanford) | Specific human voice w/ edge; name concrete problems | MEDIUM |
 | M21 | Invented proof: metrics, testimonials, logos or benchmarks the user never supplied | Fabricated evidence is unrecoverable once shipped and is the fastest way to lose trust | Omit and record `NO-PROOF: user supplied none`; a visibly labelled sample is allowed | P0 |
+| M22 | 2025–2026 LLM copy crutches (`"It's not X, it's Y"` negation contrast, `"Ship faster"`, `"Built for speed"`, `"The operating system for..."`, `"No credit card required · Free forever"`) | Instant synthetic-copy signature across AI landing pages | State the literal mechanism and real terms in plain concrete prose | HIGH |
 
 > **Meta-rule:** the #1 AI content tell is *absence of specificity*. If you can swap the product name and the copy still works → slop.
 > **Corpus red-flag words (overrepresentation):** ensuring 4.3× · highlights 4.3× · broader 6.1× · reflects 3.6× · significantly/effectively/reducing 3.1× · essential 2.6× · leveraging/utilizing/delve/landscape/tapestry/multifaceted (high). Replace with plain verbs.
@@ -268,7 +274,7 @@ WHY, it's slop.
 <button class="border border-gray-300 text-gray-600 px-8 py-4 rounded-full text-lg hover:bg-gray-50">Learn More →</button>
 
 <!-- CORRECT -->
-<button class="bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-800 transition-colors">
+<button type="button" class="cursor-pointer bg-[#0F766E] text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-[#0D655E] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">
   Create your first report
 </button>
 ```
@@ -281,8 +287,8 @@ WHY, it's slop.
 <!-- CORRECT -->
 <div>
   <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-  <input id="email" type="email" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500" />
-  <p class="mt-1 text-sm text-red-600 hidden" id="email-error">Please enter a valid email address</p>
+  <input id="email" type="email" aria-invalid="true" aria-describedby="email-error" class="w-full rounded-md border border-red-600 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2" />
+  <p class="mt-1 text-sm text-red-700" id="email-error" role="alert">Please enter a valid email address</p>
 </div>
 ```
 
@@ -299,7 +305,7 @@ WHY, it's slop.
 ### Card hover
 ```css
 /* SLOP */ .card { @apply rounded-2xl shadow-lg border border-gray-200 hover:scale-105 transition-transform duration-200; }
-/* CORRECT */ .card { @apply rounded-lg border border-border hover:shadow-md hover:border-primary/30 transition-colors duration-150 ease-out; }
+/* CORRECT */ .card { @apply rounded-lg border border-border hover:shadow-md hover:border-primary/30 transition-[border-color,box-shadow] duration-150 ease-out; }
 ```
 
 ### Motion (reduced-motion)
@@ -307,9 +313,10 @@ WHY, it's slop.
 /* SLOP — no guard, layout props, slow */
 * { @apply transition-all duration-200; }
 
-/* CORRECT — additive + guarded */
+/* CORRECT — additive + guarded + visible default */
 @media (prefers-reduced-motion: no-preference) {
   .reveal { opacity: 0; transform: translateY(8px); transition: opacity 200ms ease-out, transform 200ms ease-out; }
+  .reveal[data-visible="true"] { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
@@ -322,11 +329,11 @@ WHY, it's slop.
 <!-- CORRECT -->
 <footer class="border-t border-gray-200 py-8 mt-16">
   <div class="max-w-5xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <p class="text-sm text-gray-600">© 2026 SchoolTrack</p>
-    <nav class="flex gap-6 text-sm text-gray-600">
-      <a href="/docs" class="hover:text-gray-900">Dokumentasi</a>
-      <a href="/privacy" class="hover:text-gray-900">Privasi</a>
-      <a href="https://github.com/..." class="hover:text-gray-900">GitHub</a>
+    <p class="text-sm text-gray-600">© 2026 Your product</p>
+    <nav aria-label="Footer" class="flex gap-6 text-sm text-gray-600">
+      <a href="/docs" class="hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-sm">Docs</a>
+      <a href="/privacy" class="hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-sm">Privacy</a>
+      <a href="https://github.com/org/repo" class="hover:text-gray-900 focus-visible:ring-2 focus-visible:ring-[#0F766E] rounded-sm">GitHub</a>
     </nav>
   </div>
 </footer>

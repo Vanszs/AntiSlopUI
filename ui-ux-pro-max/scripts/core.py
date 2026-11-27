@@ -132,6 +132,8 @@ class BM25:
 
     def score(self, query):
         """Score all documents against query"""
+        if self.avgdl == 0:
+            return [(idx, 0.0) for idx in range(self.N)]
         query_tokens = self.tokenize(query)
         scores = []
 

@@ -19,6 +19,7 @@ jobs:
       - run: python scripts/stats.py
       - run: python scripts/validate.py
       - run: python scripts/golden.py
+      - run: python scripts/audit.py .
       - run: |
           output=$(mktemp -d)
           python ui-ux-pro-max/scripts/search.py "validation probe" --design-system --persist -p ValidateProbe -o "$output"

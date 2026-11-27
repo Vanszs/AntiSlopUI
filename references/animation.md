@@ -56,7 +56,7 @@ const reduce = useReducedMotion();
 ## Motion design tokens
 ```css
 :root{
-  --dur-fast:150ms; --dur-normal:200ms; --dur-slow:200ms;
+  --dur-fast:150ms; --dur-normal:200ms; --dur-slow:300ms;
   --ease-out:cubic-bezier(0,0,0.2,1); --ease-in:cubic-bezier(0.4,0,1,1);
   --ease-energetic:cubic-bezier(0.16,1,0.3,1);
 }
@@ -75,21 +75,25 @@ button,a,.interactive{transition:color var(--dur-fast) var(--ease-out),backgroun
 | 3 | Page transition | route/tab change | View Transitions API or `AnimatePresence` crossfade 200ms |
 | 4 | Layout / shared element | reorder, card→modal | Motion `layout` / `layoutId` (transform-based) |
 | 5 | Scroll reveal | long pages | animate **section containers**, fire once, `IntersectionObserver`/`whileInView once` |
-| 6 | Hover micro | buttons, cards | shadow + ≤1px translate, 150ms (never `scale-105`) |
+| 6 | Hover micro | buttons, cards | colour / border / shadow only, 150ms (never `scale-*`) |
 | 7 | Skeleton/shimmer | loading | gated `motion-safe`, `aria-busy`, 3:1 contrast |
-| 8 | Accordion expand | FAQ, panels | height 0↔auto (`interpolate-size`/Radix var), 200ms |
+| 8 | Accordion expand | FAQ, panels | `opacity` + `grid-template-rows: 0fr→1fr` (or Radix var), 200ms |
 | 9 | Modal/drawer | dialogs, sheets | scale 0.95→1 + fade, 200ms |
 | 10 | Toast slide-in | feedback | y 14→0 + fade 200ms, `role="status"` |
-| 11 | Subtle parallax | hero only | factor 0.1–0.2, never on text, reduced-motion off |
-| 12 | Number count-up | KPIs entering view | 200ms ease-out, static for reduced-motion |
-| 13 | Accessible marquee | logo strips | duplicate `aria-hidden`, pause on hover/focus, reduced-motion off |
+| 11 | Subtle parallax | hero only | avoid multi-layer parallax (`MO8`); use `transform` scroll-linked reveal, reduced-motion off |
+| 12 | Number count-up | KPIs entering view | avoid gimmicky counters; render final value directly with `tabular-nums` |
+| 13 | Accessible marquee | logo strips | duplicate `aria-hidden`, pause on hover/focus + explicit pause `<button>` (WCAG 2.2.2), reduced-motion off |
 
-### Entrance + stagger (Motion)
+### Entrance + stagger (Motion, gated & capped ≤250ms total)
 ```tsx
-const container={hidden:{},show:{transition:{staggerChildren:0.04}}};
-const item={hidden:{opacity:0,y:6},show:{opacity:1,y:0,transition:{duration:0.2,ease:[0,0,0.2,1]}}};
-<motion.ul variants={container} initial="hidden" whileInView="show" viewport={{once:true,margin:"-100px"}}>
-  {items.map(i=><motion.li key={i.id} variants={item}>{i.name}</motion.li>)}
+const reduce = useReducedMotion();
+const container = { hidden: {}, show: { transition: { staggerChildren: reduce ? 0 : 0.03 } } };
+const item = {
+  hidden: reduce ? { opacity: 1 } : { opacity: 0, y: 6 },
+  show: { opacity: 1, y: 0, transition: { duration: reduce ? 0 : 0.15, ease: [0, 0, 0.2, 1] } },
+};
+<motion.ul variants={container} initial="hidden" whileInView="show" viewport={{ once: true, margin: "-100px" }}>
+  {items.slice(0, 6).map(i => <motion.li key={i.id} variants={item}>{i.name}</motion.li>)}
 </motion.ul>
 ```
 ### Hover micro (CSS, NOT scale-105)
@@ -123,8 +127,8 @@ const item={hidden:{opacity:0,y:6},show:{opacity:1,y:0,transition:{duration:0.2,
   <h2 id="dlg-title" class="text-lg font-semibold">Confirm</h2>
   <p class="mt-2 text-sm text-gray-600">Are you sure?</p>
   <form method="dialog" class="mt-6 flex justify-end gap-3">
-    <button class="rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Cancel</button>
-    <button class="rounded-md bg-blue-700 px-4 py-2 text-sm text-white hover:bg-blue-800">Confirm</button>
+    <button class="cursor-pointer rounded-md px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">Cancel</button>
+    <button class="cursor-pointer rounded-md bg-[#0F766E] px-4 py-2 text-sm text-white hover:bg-[#0D655E] focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2">Confirm</button>
   </form>
 </dialog>
 <!-- open: dlg.showModal(); css-tricks 2025: no manual focus-trap needed -->
@@ -149,11 +153,11 @@ Sonner auto-wires `aria-live`, stacking, swipe-dismiss, reduced-motion.
 <Tooltip.Provider delayDuration={400}>
   <Tooltip.Root>
     <Tooltip.Trigger asChild>
-      <button aria-label="Save"><svg aria-hidden="true">…</svg></button>
+      <button type="button" aria-label="Save" className="cursor-pointer rounded-md p-1.5 focus-visible:ring-2 focus-visible:ring-[#0F766E] focus-visible:ring-offset-2"><svg aria-hidden="true">…</svg></button>
     </Tooltip.Trigger>
     <Tooltip.Portal>
-      <Tooltip.Content sideOffset={6} class="rounded bg-gray-900 px-2.5 py-1.5 text-xs text-white">
-        Save (⌘S)<Tooltip.Arrow class="fill-gray-900"/>
+      <Tooltip.Content sideOffset={6} className="rounded-md bg-gray-900 px-2.5 py-1.5 text-xs text-white">
+        Save (⌘S)<Tooltip.Arrow className="fill-gray-900" />
       </Tooltip.Content>
     </Tooltip.Portal>
   </Tooltip.Root>
@@ -164,7 +168,7 @@ No interactive content inside tooltips — use a Popover for that.
 ### Loading overlay (accessible)
 ```html
 <div role="status" aria-live="polite" aria-busy="true"
-  class="absolute inset-0 z-10 flex items-center justify-center bg-white/70">
+  class="absolute inset-0 z-10 flex items-center justify-center bg-white/80">
   <svg aria-hidden="true" class="h-6 w-6 animate-spin text-blue-600 motion-reduce:animate-none">…</svg>
   <span class="ml-2 text-sm text-gray-600">Loading…</span>
 </div>

@@ -8,16 +8,19 @@ from pathlib import Path
 
 RULES = [
     ("transition-all", re.compile(r"transition\s*:\s*all|transition-all", re.I)),
-    ("accent-hex", re.compile(r"#(?:6366f1|8b5cf6|7c3aed|a78bfa|818cf8|4f46e5|c4b5fd|a855f7|7b61ff|e879f9)\b", re.I)),
+    ("accent-hex", re.compile(r"#(?:6366f1|8b5cf6|7c3aed|a78bfa|818cf8|4f46e5|c4b5fd|6d28d9|5b21b6|a855f7|7b61ff|e879f9)\b", re.I)),
     ("accent-tailwind", re.compile(r"\b(?:indigo|violet|purple)-\d{2,3}\b", re.I)),
-    ("hover-scale", re.compile(r"hover:scale-1\d\d", re.I)),
+    ("hover-scale", re.compile(r"hover:scale-(?:[xy]-)?(?:\d+|\[[^\]]+\])", re.I)),
     ("group-hover-scale", re.compile(r"group-hover:scale", re.I)),
-    ("white-opacity", re.compile(r"bg-white/(?:[1-6][0-9]?)(?!\d)", re.I)),
+    ("white-opacity", re.compile(r"bg-white/(?:[1-7]\d|[0-9])(?!\d)", re.I)),
     ("backdrop-blur-lg", re.compile(r"backdrop-blur(?:-(?:lg|xl|2xl|3xl))?\b(?!-sm)|(?:backdrop-)?filter\s*:\s*blur\((?:[6-9]|[1-9]\d)px\)|frosted glass|liquid glass", re.I)),
     ("text-transparent-gradient", re.compile(r"(?=.*text-transparent)(?=.*bg-clip-text)", re.I)),
     ("over-motion-budget", re.compile(r"\bduration-(?:3(?:0[1-9]|[1-9]\d)|[4-9]\d\d|\d{4,})\b|\b(?:3(?:0[1-9]|[1-9]\d)|[4-9]\d\d|\d{4,})ms\b", re.I)),
     ("uniform-container", re.compile(r"\bmax-w-7xl\b", re.I)),
     ("empty-src", re.compile(r"\bsrc\s*=\s*(['\"])[ ]*\1", re.I)),
+    ("unsafe-html", re.compile(r"\b(?:dangerouslySetInnerHTML|innerHTML|v-html)\b")),
+    ("fake-button", re.compile(r"<(?:div|span)\b[^>]*(?:onClick|role=['\"]button['\"])", re.I)),
+    ("lorem-ipsum", re.compile(r"\blorem\s+ipsum\b", re.I)),
 ]
 EXTENSIONS = {".css", ".html", ".tsx", ".jsx", ".ts", ".vue", ".svelte", ".astro", ".md"}
 
@@ -47,10 +50,10 @@ def files_for(paths):
             if not file.is_file() or ({".git", "__pycache__"} & set(file.parts)):
                 continue
             suffix = file.suffix.lower()
-            if explicit and suffix in (EXTENSIONS | DOC_EXTENSIONS):
+            if explicit:
                 yield file
-            elif not explicit and suffix in EXTENSIONS:
-                rel = file.as_posix()
+            elif suffix in EXTENSIONS:
+                rel = file.relative_to(path).as_posix()
                 if rel.startswith(DOC_EXEMPT_PREFIXES) or rel in DOC_EXEMPT_FILES:
                     continue
                 yield file
@@ -62,7 +65,7 @@ def main():
     parser.add_argument("--allow", action="append", default=[], help="allow matching lines containing substring")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
-    allow = list(args.allow)
+    allow = [("", x) for x in args.allow]
     allow_file = Path(__file__).with_name("audit-allowlist.txt")
     if not allow_file.exists():
         # The repo ships one reviewed allowlist; accept either name.
@@ -79,9 +82,15 @@ def main():
             else:
                 allow.append(("", entry))
     violations = []
+    scanned = 0
     for path in files_for(args.paths):
-        text = path.read_text(encoding="utf-8")
-        for line_no, line in enumerate(text.splitlines(), 1):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        scanned += 1
+        lines = text.splitlines()
+        for line_no, line in enumerate(lines, 1):
             compact = re.sub(r"\s+", " ", line).strip()
             if compact.startswith(("- NO-PROOF:", "NO-PROOF:")):
                 continue
@@ -92,11 +101,13 @@ def main():
                 continue
             for name, pattern in RULES:
                 matches = list(pattern.finditer(compact))
-                if name == "text-transparent-gradient" and matches:
-                    matches = [pattern.search(" ".join(text.splitlines()[max(0, line_no-3):line_no+2]))]
+                if name == "text-transparent-gradient" and not matches and "text-transparent" in compact.lower():
+                    window = " ".join(lines[max(0, line_no - 3):line_no + 2])
+                    if re.search(r"\bbg-clip-text\b", window, re.I):
+                        matches = [True]
                 if name == "uniform-container":
                     matches = matches if compact.count("max-w-7xl") > 0 else []
-                for match in matches:
+                for _match in matches:
                     rel = path.as_posix()
                     if any((not scope or rel.endswith(scope)) and fragment in compact for scope, fragment in allow):
                         continue
@@ -123,7 +134,7 @@ def main():
     else:
         for v in violations:
             print("{}:{} {} | {}".format(v["path"], v["line"], v["rule"], v["snippet"]))
-        print("{} violation(s) across {} file(s)".format(len(violations), len(list(files_for(args.paths)))))
+        print("{} violation(s) across {} file(s)".format(len(violations), scanned))
     return 1 if violations else 0
 
 

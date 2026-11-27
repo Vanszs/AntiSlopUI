@@ -18,7 +18,7 @@ import argparse
 import sys
 import io
 from core import CSV_CONFIG, AVAILABLE_STACKS, MAX_RESULTS, search, search_stack
-from design_system import generate_design_system, persist_design_system
+from design_system import generate_design_system, post_filter_search_result, slugify
 
 # Force UTF-8 for stdout/stderr to handle emojis on Windows (cp1252 default)
 if sys.stdout.encoding and sys.stdout.encoding.lower() != 'utf-8':
@@ -48,6 +48,12 @@ def format_output(result):
             if len(value_str) > 300:
                 value_str = value_str[:300] + "..."
             output.append(f"- **{key}:** {value_str}")
+        output.append("")
+
+    if result.get("overrides"):
+        output.append("### Post-filter overrides")
+        for override in result["overrides"]:
+            output.append(f"- {override}")
         output.append("")
 
     return "\n".join(output)
@@ -85,12 +91,12 @@ if __name__ == "__main__":
         
         # Print persistence confirmation
         if args.persist:
-            project_slug = args.project_name.lower().replace(' ', '-') if args.project_name else "default"
+            project_slug = slugify(args.project_name or args.query)
             print("\n" + "=" * 60)
             print(f"✅ Design system persisted to design-system/{project_slug}/")
             print(f"   📄 design-system/{project_slug}/MASTER.md (Global Source of Truth)")
             if args.page:
-                page_filename = args.page.lower().replace(' ', '-')
+                page_filename = slugify(args.page)
                 print(f"   📄 design-system/{project_slug}/pages/{page_filename}.md (Page Overrides)")
             print("")
             print(f"📖 Usage: When building a page, check design-system/{project_slug}/pages/[page].md first.")
@@ -106,7 +112,7 @@ if __name__ == "__main__":
             print(format_output(result))
     # Domain search
     else:
-        result = search(args.query, args.domain, args.max_results)
+        result = post_filter_search_result(search(args.query, args.domain, args.max_results))
         if args.json:
             import json
             print(json.dumps(result, indent=2, ensure_ascii=False))

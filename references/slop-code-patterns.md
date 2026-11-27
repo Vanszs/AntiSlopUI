@@ -65,6 +65,8 @@ Accessibility Issues (6.1%). All violate SRP, SoC, DRY.
 | S4 | `useMemo` on trivial computations (`useMemo(() => a + b, [a, b])`) | "Performance optimization ALWAYS comes with a cost but does NOT always come with a benefit" (Kent C. Dodds). AI wraps everything defensively | Remove unless computation is genuinely expensive (sort/filter 1000+ items) or stabilizing reference for memo'd child | **MEDIUM** |
 | S5 | Neither `useMemo` nor `useCallback` anywhere (opposite extreme) | AI in "minimal" mode; expensive list transforms recalculate on every keystroke | Profile first; memoize only measured bottlenecks | **LOW** |
 | S6 | `useState` for data that never changes after init | AI pattern: `const [config] = useState(initialConfig)`. Wastes a state slot | `useRef` or module-level constant | **LOW** |
+| S7 | `useEffect(() => setMounted(true), [])` hydration band-aid | Masks SSR/client mismatch by flashing empty/fallback UI and forcing extra render | Fix non-deterministic render or use `useSyncExternalStore` / server-safe state | **HIGH** |
+| S8 | Deprecated React 19 / Next.js patterns (`useFormState`, `next/router` mixed with `next/navigation`, `useEffect` prop-resetting) | Training data skews to React 18 / Pages Router | Use React 19 `useActionState`, `next/navigation` only in App Router, and `key={id}` to reset state | **MEDIUM** |
 
 ### Slop snippet (S1):
 ```tsx
@@ -90,6 +92,8 @@ const fullName = `${firstName} ${lastName}`;
 | D4 | Fetch-in-useEffect re-fetches on every mount (no cache) | User navigates away and back → full reload; no stale-while-revalidate | TanStack Query / SWR / Next.js `fetch` with `cache: 'force-cache'` | **MEDIUM** |
 | D5 | `'use client'` on every file / at page level | Defeats RSC model; ships entire React runtime for static content; "all pages client-side" | `'use client'` only on leaf components needing hooks/browser APIs; keep pages/layouts as Server Components | **HIGH** |
 | D6 | `async function` inside `useEffect` without IIFE or extracted fn | `useEffect` callback cannot be async (returns cleanup, not Promise). AI writes `useEffect(async () => {...})` | Extract: `const fetchData = async () => {...}; fetchData();` inside the effect, or use data lib | **MEDIUM** |
+| D7 | Next.js 15–16 sync API hallucination (`params.id`, `searchParams.q`, `cookies()`, `headers()` without `await`) | Training corpus predates async Request APIs; fails typecheck/runtime in Next 15+ | `const { id } = await params; const store = await cookies();` | **HIGH** |
+| D8 | Silent swallowed errors (`catch (e) { console.error(e); return []; }`) | Masks auth, network, and DB failures behind fake empty UI | Propagate error or return typed error state rendered with retry UI | **HIGH** |
 
 ### Slop snippet (D1 + D2):
 ```tsx
@@ -103,9 +107,9 @@ export default function UsersPage() {
   return <ul>{users.map(u => <li key={u.id}>{u.name}</li>)}</ul>;
 }
 
-// FIX — Server Component (zero client JS)
+// FIX — Server Component (zero client JS, bounded select)
 export default async function UsersPage() {
-  const users = await prisma.user.findMany();
+  const users = await prisma.user.findMany({ select: { id: true, name: true }, take: 50 });
   return <ul>{users.map(u => <li key={u.id}>{u.name}</li>)}</ul>;
 }
 ```
@@ -170,7 +174,7 @@ export default async function UsersPage() {
 | A11Y13 | Tabular data in `<div>` grid instead of `<table>` | No row/column association for AT | `<table>` + `<thead>` + `<th scope="col">` for data tables | **MEDIUM** |
 | A11Y14 | No `prefers-reduced-motion` in CSS/Tailwind animations | Physical harm to ~5% of users (vestibular disorders) | Gate all spatial animations with `motion-safe:` or `@media (prefers-reduced-motion: no-preference)` | **P0** |
 | A11Y15 | No visible focus styles (or `outline-none` without replacement) | Keyboard users can't see where they are. UGA: "Without a visible focus indicator, keyboard users are lost" | `focus-visible:ring-2 focus-visible:ring-blue-500` on all interactives | **HIGH** |
-| A11Y16 | Missing `lang` attribute on `<html>` | Screen readers mispronounce all text; WCAG 3.1.1 Level A failure. 94.8% of top 1M sites have detectable failures (WebAIM 2026) | `<html lang="id">` (or appropriate BCP-47 code) | **P0** |
+| A11Y16 | Missing `lang` attribute on `<html>` | Screen readers mispronounce all text; WCAG 3.1.1 Level A failure. 94.8% of top 1M sites have detectable failures (WebAIM 2026) | `<html lang="en">` (or appropriate BCP-47 code) | **P0** |
 | A11Y17 | Placeholder text as only label | Disappears on input; fails WCAG 1.3.1 + 3.3.2; low contrast; AT may not announce | Always pair with visible `<label>`; placeholder is supplementary hint only | **HIGH** |
 | A11Y18 | No focus management on modal open / SPA route change | Focus stays behind overlay or on previous page; AT user lost | Move focus to modal heading on open; restore on close. On route change: focus `<main>` or `<h1>` | **HIGH** |
 | A11Y19 | No `aria-live` for dynamic content (toast, form error, status) | Screen reader never announces content added after page load | `<div role="status" aria-live="polite">` for non-urgent; `aria-live="assertive"` for critical | **HIGH** |
@@ -191,8 +195,8 @@ export default async function UsersPage() {
 
 // FIX
 <button type="button" aria-label="Close dialog"
-        className="rounded-full p-2 hover:bg-gray-100
-                   focus-visible:ring-2 focus-visible:ring-blue-500"
+        className="cursor-pointer rounded-md p-2 hover:bg-gray-100
+                   focus-visible:ring-2 focus-visible:ring-[#0F766E]"
         onClick={onClose}>
   <svg aria-hidden="true" className="h-5 w-5" viewBox="0 0 24 24">
     <path d="M6 18L18 6M6 6l12 12" />
@@ -215,7 +219,7 @@ export default async function UsersPage() {
   </div>
 )}
 
-// FIX — native dialog
+// FIX — native dialog (opened via dialogRef.current?.showModal())
 <dialog ref={dialogRef} aria-labelledby="dialog-title"
         className="rounded-xl bg-white p-6 shadow-xl backdrop:bg-black/50"
         onClose={onClose}>
@@ -223,11 +227,11 @@ export default async function UsersPage() {
   <p className="mt-2">Are you sure?</p>
   <div className="mt-4 flex gap-2">
     <button type="button" onClick={onConfirm}
-            className="rounded bg-red-500 px-4 py-2 text-white hover:bg-red-600
-                       focus-visible:ring-2 focus-visible:ring-red-400">Yes</button>
+            className="cursor-pointer rounded-md bg-red-700 px-4 py-2 text-white hover:bg-red-800 transition-colors duration-150
+                       focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2">Yes</button>
     <button type="button" onClick={onClose}
-            className="rounded bg-gray-300 px-4 py-2 hover:bg-gray-400
-                       focus-visible:ring-2 focus-visible:ring-gray-500">No</button>
+            className="cursor-pointer rounded-md bg-gray-200 px-4 py-2 text-gray-900 hover:bg-gray-300 transition-colors duration-150
+                       focus-visible:ring-2 focus-visible:ring-gray-600 focus-visible:ring-offset-2">No</button>
   </div>
 </dialog>
 ```
@@ -240,12 +244,13 @@ export default async function UsersPage() {
 |---|------|----------|-----|----------|
 | TW1 | Conflicting utilities (`p-4 p-6`, `text-sm text-lg`) in same className | AI appends without checking existing; last one doesn't reliably win | Use `cn()` (clsx + tailwind-merge) for conditional overrides; never duplicate utility categories | **HIGH** |
 | TW2 | Dynamic class construction (`text-${color}-500`) | Tailwind can't detect at build time; class won't be in output CSS | Use complete class names in conditional: `color === 'red' ? 'text-red-500' : 'text-blue-500'` | **HIGH** |
-| TW3 | 20+ utilities in single className string, no extraction | Unreadable; impossible to maintain; AI dumps everything inline | Extract to `@apply` in CSS module for truly repeated patterns, or component abstraction | **MEDIUM** |
+| TW3 | 20+ utilities in single className string, no extraction | Unreadable; impossible to maintain; AI dumps everything inline | Extract into a reusable component or `cva` variant map (avoid `@apply` clutter) | **MEDIUM** |
 | TW4 | Inconsistent class ordering (no prettier-plugin-tailwindcss) | AI doesn't follow canonical order; makes diff noise; harder to scan | Install `prettier-plugin-tailwindcss`; enforce in CI | **MEDIUM** |
 | TW5 | Hardcoded hex/rgb in className (`bg-[#6366f1]`) when design token exists | AI invents values; no system; can't theme; can't maintain | Use Tailwind config theme values: `bg-primary`, `text-brand-500` | **HIGH** |
 | TW6 | `style={{ }}` mixed with Tailwind for no reason | AI falls back to inline styles for things Tailwind handles fine | Pure Tailwind; inline style only for truly dynamic computed values (e.g., `style={{ width: `${percent}%` }}`) | **MEDIUM** |
 | TW7 | `!important` via `!` prefix sprinkled everywhere | AI resolves specificity battles with nuclear option | Fix the specificity; restructure component; use `cn()` for merging | **HIGH** |
 | TW8 | No responsive design (`sm:` / `md:` / `lg:` absent) | AI generates desktop-only; breaks on mobile | Mobile-first: base = mobile, `sm:`/`md:`/`lg:` for larger | **HIGH** |
+| TW9 | Tailwind v3/v4 hallucination (writing `tailwind.config.js` in v4 `@theme` projects, or dead v3 utilities like `bg-opacity-*`) | Mixed v3/v4 training data silently drops styling rules | Check `package.json` / CSS entrypoint first: use `@import "tailwindcss"; @theme { ... }` and `bg-white/80` opacity modifiers in v4 | **MEDIUM** |
 
 ### Slop snippet (TW2):
 ```tsx
@@ -271,8 +276,9 @@ const statusStyles = {
 | SEC2 | `console.log` / `console.error` left in production code | AI debugging artifacts ship; leaks internal state to devtools; noise | Strip via ESLint `no-console` rule (error in prod config); use proper logger | **HIGH** |
 | SEC3 | API keys / secrets in client-side code | AI puts env vars in `'use client'` components; exposed in bundle | Server-only: `process.env` in Server Components / Route Handlers only. Client needs `NEXT_PUBLIC_` prefix (and must be safe to expose) | **P0** |
 | SEC4 | No input validation/sanitization on forms | AI renders inputs, posts data; no Zod/yup schema; accepts anything | Validate client + server; Zod schema at API boundary | **HIGH** |
-| SEC5 | Hardcoded strings not extracted for i18n | Every UI string inline; can't translate; can't reuse | Extract to constants file or i18n lib (next-intl, react-i18next) | **MEDIUM** |
+| SEC5 | Hardcoded strings in multi-locale apps | Inline copy blocks translation when localization is in scope | For multi-locale apps, extract to i18n lib (`next-intl`, `react-i18next`); single-locale apps stay plain JSX | **MEDIUM** |
 | SEC6 | Magic numbers / unlabeled constants | `if (status === 3)`, `padding: 47`, `setTimeout(_, 1500)` | Named constants: `const STATUS_ACTIVE = 3; const DEBOUNCE_MS = 1500;` | **MEDIUM** |
+| SEC7 | Unauthenticated / unvalidated `'use server'` Next.js Server Actions | AI treats Server Actions like private helper functions even though they are public HTTP POST endpoints | Verify session/authorization + validate payload with Zod inside every exported `'use server'` action | **P0** |
 
 ---
 
@@ -288,6 +294,7 @@ const statusStyles = {
 | P6 | No `Suspense` boundaries for async children | Entire page blocks until slowest data resolves | Wrap independent data sections in `<Suspense fallback={<Skeleton />}>` | **MEDIUM** |
 | P7 | Waterfalls: sequential awaits that could be parallel | `const a = await getA(); const b = await getB();` — needlessly serial | `const [a, b] = await Promise.all([getA(), getB()]);` | **MEDIUM** |
 | P8 | `useEffect(() => { router.push(...) }, [])` for redirect | Client-side redirect; flash of wrong content; SEO miss | Use `redirect()` in Server Component or middleware | **HIGH** |
+| P9 | Heavy animation bundle slop (importing full `framer-motion` for a simple opacity fade) | Adds 35KB+ gzip JS for motion native CSS handles in zero JS | Use CSS transitions / `@starting-style` for simple fades; reserve `LazyMotion` for complex layout choreography | **MEDIUM** |
 
 ---
 
@@ -295,11 +302,11 @@ const statusStyles = {
 
 | # | Tell | Why-slop | Fix | Severity |
 |---|------|----------|-----|----------|
-| T1 | Zero tests generated | AI produces features, never tests; untested = unverified | Test alongside: unit (Vitest) + component (Testing Library) + e2e (Playwright) | **HIGH** |
-| T2 | Tests query by `data-testid` instead of role | Tests pass but prove nothing about accessibility; brittle | `getByRole('button', { name: /submit/i })` — if query fails, AT can't find it either | **HIGH** |
-| T3 | Tests only cover happy path | AI skips error/empty/loading/edge cases | Test: error state, empty list, boundary values, loading skeleton | **MEDIUM** |
-| T4 | Snapshot tests of entire components | AI's go-to; breaks on any change; proves nothing; noise | Behavioral assertions: "when clicked, shows X"; reserve snapshots for small stable markup | **MEDIUM** |
-| T5 | `// TODO: add tests` comments | AI scaffolds intent but never delivers | If you write the TODO, write the test | **LOW** |
+| TST1 | Zero tests generated | AI produces features, never tests; untested = unverified | Test alongside: unit (Vitest) + component (Testing Library) + e2e (Playwright) | **HIGH** |
+| TST2 | Tests query by `data-testid` instead of role | Tests pass but prove nothing about accessibility; brittle | `getByRole('button', { name: /submit/i })` — if query fails, AT can't find it either | **HIGH** |
+| TST3 | Tests only cover happy path | AI skips error/empty/loading/edge cases | Test: error state, empty list, boundary values, loading skeleton | **MEDIUM** |
+| TST4 | Snapshot tests of entire components | AI's go-to; breaks on any change; proves nothing; noise | Behavioral assertions: "when clicked, shows X"; reserve snapshots for small stable markup | **MEDIUM** |
+| TST5 | `// TODO: add tests` comments | AI scaffolds intent but never delivers | If you write the TODO, write the test | **LOW** |
 
 ---
 
@@ -347,7 +354,7 @@ These are contextual indicators, not a second threshold.
 
 ## 14. ENFORCEMENT (STOP THE SLOP)
 
-### ESLint / Biome rules (minimal set that catches the worst)
+### ESLint flat-config rules (`eslint.config.mjs`; mirror equivalent rules in `biome.json`)
 
 ```json
 {

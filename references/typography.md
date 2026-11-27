@@ -21,18 +21,17 @@ Companion to `../SKILL.md`. Sources: Refactoring UI, Material Design 3, Apple HI
 
 ## (A) PROVEN FONT PAIRINGS (display + body)
 
+> Note: `../SKILL.md` locks the primary display face by product category (`Fraunces`, `Bricolage Grotesque`, `Cabinet Grotesk`). Use the pairings below only as secondary inspiration when they do not conflict with `../SKILL.md`.
+
 | # | Display | Body | Vibe | Source / availability |
-|---|---------|------|------|------------------------|
-| 1 | **Bricolage Grotesque** | Source Sans 3 / DM Sans | Expressive editorial, organic | Google Fonts |
+|---|---|---|---|---|
+| 1 | **Bricolage Grotesque** | Inter / Source Sans 3 | Expressive editorial, technical | Google Fonts |
 | 2 | **Fraunces** (variable, "wonky" serif) | Inter | Warm/literary meets tech; D2C, wellness | Google Fonts |
-| 3 | **Instrument Serif** | DM Sans | Refined luxury, elevated minimal | Google Fonts |
-| 4 | **Space Grotesk** | Newsreader / Work Sans | Technical authority + literary | Google Fonts |
-| 5 | **Libre Franklin** | Libre Baskerville | Institutional trust; gov/edu/journalism | Google Fonts |
-| 6 | **Outfit** | Lora / Nunito Sans | Geometric warmth; e-commerce, edu | Google Fonts |
-| 7 | **Cabinet Grotesk** | Satoshi / Switzer | Geometric display + humanist body; SaaS | Fontshare (free, commercial OK) |
-| 8 | **Satoshi** | General Sans | Premium geometric neutrality | Fontshare |
-| 9 | **Newsreader** | Source Sans 3 | Classic editorial; publishing | Google Fonts |
-| 10 | **Plus Jakarta Sans** | Libre Franklin | Friendly geometric; fintech/health | Google Fonts |
+| 3 | **Newsreader** | Source Sans 3 | Classic editorial; publishing | Google Fonts |
+| 4 | **Libre Franklin** | Source Serif 4 | Institutional trust; gov/edu/journalism | Google Fonts |
+| 5 | **Cabinet Grotesk** | Inter / Switzer | Geometric display + humanist body; consumer | Fontshare (free, commercial OK) |
+| 6 | **IBM Plex Sans** | IBM Plex Serif | Crisp engineering/documentation | Google Fonts |
+| 7 | **Satoshi** | General Sans | Geometric neutrality (non-Google-default) | Fontshare |
 
 ```css
 /* Example token layer */
@@ -42,7 +41,7 @@ Companion to `../SKILL.md`. Sources: Refactoring UI, Material Design 3, Apple HI
   --font-mono:'JetBrains Mono', ui-monospace, monospace;
 }
 ```
-> For institutional products, pair #5 Libre Franklin + Libre Baskerville, or #2 Fraunces + Inter.
+> For institutional/enterprise products, `../SKILL.md` defaults to Bricolage Grotesque + Inter.
 
 ---
 
@@ -71,13 +70,13 @@ Rules: 4–6 distinct sizes; each level visibly distinct without relying on weig
 
 | Role | Size | Line-height | Tracking | Weight |
 |------|------|-------------|----------|--------|
-| Display (>48px) | hero | 1.0–1.1 | −0.5 to −1.5px (tight) | 300–700 (pick one philosophy) |
+| Display (>48px) | hero | 1.0–1.1 | −0.5 to −1.5px (tight) | 600 or 700 (stay within 3-weight page ceiling) |
 | Heading (24–48) | h1/h2 | 1.15–1.3 | −0.3 to −0.8px | 600–700 |
 | Title (16–24) | h3/h4 | 1.3–1.5 | 0 to +0.15px | 500–600 |
-| Body (14–18) | p | 1.5–1.75 | 0 to +0.5px | 400 |
-| Label/Button | sm | 1.3–1.45 | +0.1 to +0.5px | 500 |
-| Caption (11–14) | meta | 1.3–1.45 | +0.1 to +0.5px | 400 |
-| ALL-CAPS label | <14 | 1.4 | 0.02–0.06em (ALL-CAPS only) | 500 |
+| Body (14–18) | p | 1.5–1.75 | 0 (normal) | 400 |
+| Label/Button | sm | 1.3–1.45 | 0 | 500 |
+| Caption (11–14) | meta | 1.3–1.45 | 0 | 400 |
+| ALL-CAPS label | <14 | 1.4 | 0.04–0.08em (ALL-CAPS <14px only) | 500 |
 
 ALL-CAPS tracking at 0.02–0.06em is limited to those labels; “wide letter-spacing” means ≥0.1em on body/headings and remains banned.
 
@@ -95,10 +94,10 @@ ALL-CAPS tracking at 0.02–0.06em is limited to those labels; “wide letter-sp
   --step-3:  clamp(1.728rem, 1.376rem + 1.76vw, 2.441rem);  /* 28→39 */
   --step-4:  clamp(2.074rem, 1.547rem + 2.63vw, 3.052rem);  /* 33→49 */
 }
-/* simple cases */
-h1{font-size:clamp(2rem,1.64rem+1.82vw,3rem)}    /* 32→48 */
-h2{font-size:clamp(1.5rem,1.23rem+1.36vw,2.25rem)} /* 24→36 */
-body{font-size:clamp(1rem,0.95rem+0.23vw,1.125rem)} /* 16→18 */
+/* simple cases (spaces around + are required in CSS math) */
+h1{font-size:clamp(2rem, 1.64rem + 1.82vw, 3rem)}      /* 32→48 */
+h2{font-size:clamp(1.5rem, 1.23rem + 1.36vw, 2.25rem)}  /* 24→36 */
+body{font-size:clamp(1rem, 0.95rem + 0.23vw, 1.125rem)} /* 16→18 */
 ```
 **A11y warning (Adrian Roselli):** raw `vw` breaks zoom — always clamp with a rem component; test at 200% zoom.
 
@@ -119,8 +118,8 @@ body{font-size:clamp(1rem,0.95rem+0.23vw,1.125rem)} /* 16→18 */
 ### v3 (`fontSize` with line-height + tracking)
 ```js
 fontSize:{
-  xs:  ['0.75rem',  {lineHeight:'1rem',   letterSpacing:'0.025em'}],
-  sm:  ['0.875rem', {lineHeight:'1.25rem',letterSpacing:'0.01em'}],
+  xs:  ['0.75rem',  {lineHeight:'1rem',   letterSpacing:'0'}],
+  sm:  ['0.875rem', {lineHeight:'1.25rem',letterSpacing:'0'}],
   base:['1rem',     {lineHeight:'1.5rem', letterSpacing:'0'}],
   lg:  ['1.25rem',  {lineHeight:'1.75rem',letterSpacing:'0'}],
   xl:  ['1.563rem', {lineHeight:'2rem',   letterSpacing:'-0.01em'}],

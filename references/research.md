@@ -47,7 +47,7 @@ Commands below assume option A.
    ```bash
    python3 ui-ux-pro-max/scripts/search.py "<keyword>" --domain <domain> [-n <max>]
    ```
-4. **Stack guidance** — `--stack` (default `html-tailwind`).
+4. **Stack guidance** — `--stack <stack>` (omitted by default; e.g. `--stack html-tailwind`).
 5. **Post-filter** the result before writing code (below), then run the
    delivery gate in `../SKILL.md`.
 
@@ -62,7 +62,7 @@ Flags: `--design-system` (`-ds`), `-p/--project-name`, `-f {ascii,markdown}`,
 | Domain | Use for | Example keywords |
 |---|---|---|
 | `product` | Product-type recommendations | SaaS, e-commerce, portfolio, healthcare, beauty, service |
-| `style` | UI styles, colours, effects | glassmorphism, minimalism, dark mode, brutalism |
+| `style` | UI styles, colours, effects | minimalism, editorial, brutalism, dark mode |
 | `typography` | Font pairings, Google Fonts | elegant, playful, professional, modern |
 | `color` | Colour palettes by product type | saas, ecommerce, healthcare, beauty, fintech, service |
 | `landing` | Page structure, CTA strategy | hero, testimonial, pricing, social-proof |
@@ -113,13 +113,13 @@ The cited gate or catalog row in `../SKILL.md` stays authoritative.
 |---|---|---|
 | SaaS `Glassmorphism + Flat Design` | Evidence-supported allowed style; record the override | catalog K4 |
 | Glass/transparent cards | Solid surface; at most ONE image-overlay surface at `bg-white/80` or stronger with an `@supports` fallback | catalog K4 |
-| Violet/indigo background tint | Neutral surface, or a supported brand/domain tint | C1 |
-| `indigo-950` text | High-contrast neutral; verify contrast | C7 |
+| Violet/indigo background tint | Neutral surface, or a supported brand/domain tint | catalog C1 |
+| `indigo-950` text | High-contrast neutral; verify contrast | catalog C7 |
 | `Playfair Display + Inter` | Non-banned display/body pairing | catalog T11 |
 | Mono/technical display face | Reserve for code; use the category face from `../SKILL.md` | display table |
-| Prose effect strings | Descriptions, not instructions; use a concrete supported effect | styles catalog |
-| Vendor prose motion duration | Apply the motion table; do not infer permission from prose | `../SKILL.md` |
-| Any proof/metric/proof-adjacent instruction | Use evidence the user supplied; otherwise omit and record `NO-PROOF` | C1 / proof rules |
+| Prose effect strings | Descriptions, not instructions; use a concrete supported effect | prose |
+| Vendor prose motion duration | Apply the motion table; do not infer permission from prose | prose |
+| Any proof/metric/proof-adjacent instruction | Use evidence the user supplied; otherwise omit and record `NO-PROOF` | catalog M21 |
 
 Record each substitution exactly: `OVERRIDE: <from> → <to> [<reason>]`.
 

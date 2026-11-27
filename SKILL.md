@@ -152,7 +152,7 @@ Display face is chosen by product category, not taste:
 | Editorial, luxury, culture, portfolio, beauty | Fraunces | Inter or the palette's body face |
 | Software, developer tool, data product | Bricolage Grotesque | Inter or the palette's body face |
 | Neutral B2B, enterprise, docs | Bricolage Grotesque | Inter or the palette's body face |
-| Playful, consumer, education, gaming, e-commerce | Cabinet Grotesk | Inter or the palette's body face |
+| Playful, consumer, education, gaming, e-commerce | Cabinet Grotesk (Fontshare) | Inter or the palette's body face |
 
 Two families maximum. Default body is **Inter 400/500**; any single non-display sans is
 legal (the generator's body face counts), and Inter is legal only when a different display
@@ -204,7 +204,7 @@ structures; at least two deliberate asymmetric moments per page.
 
 Per task: this file plus **sections**, never whole reference files. A whole reference is
 6–36 KB (2–10k tokens). Only the six smallest would fit beside this file and the catalogue;
-the four largest would not. None may be read whole. A section runs from a few hundred tokens to about 1,300, with the
+the four largest would not. None may be read whole. When auditing a single surface, grep only the relevant `§` sections of `references/slop-uiux-patterns.md` instead of loading all 33 KB. A section runs from a few hundred tokens to about 1,300, with the
 dashboard and code catalogues reaching roughly 2,100.
 
 Ceiling: **70 KB of skill text per task** (≈20k real tokens; 3.5 bytes ≈ 1 token, so bytes
@@ -304,7 +304,7 @@ Report `PASS` / `FAIL` / `N-A` / `UNVERIFIED` with an evidence pointer per item.
 
 ## References
 
-- `references/slop-uiux-patterns.md` — 126 tell rows, TELL → WHY-SLOP → FIX → SEVERITY.
+- `references/slop-uiux-patterns.md` — 132 tell rows, TELL → WHY-SLOP → FIX → SEVERITY.
 - `references/slop-code-patterns.md` — React/TSX/a11y code-level tells.
 - `references/layouts.md`, `typography.md`, `components.md`, `animation.md`,
   `design-systems.md`, `charts.md`, `dashboards.md` — the positive pattern library.
